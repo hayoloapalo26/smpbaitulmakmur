@@ -736,10 +736,16 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
         if ($instId === 2) {
             $query->where('name', 'not like', '%SD Islam%')
+                  ->where('name', 'not like', '%SD Baitul%')
+                  ->where('name', 'not like', '% SD %')
                   ->where('name', 'not like', '% SD%')
+                  ->where('name', 'not like', 'SD %')
+                  ->where('name', 'not like', '%(SD)%')
+                  ->where('name', 'not like', '%- SD%')
                   ->where('name', 'not like', '%Sekolah Dasar%')
                   ->where('email', 'not like', '%_sd@%')
                   ->where('email', 'not like', '%@sd%')
+                  ->where('email', 'not like', '%sd.baitulmakmur%')
                   ->where('username', 'not like', '%_sd%')
                   ->where('username', 'not like', 'sd_%');
         } elseif ($instId === 4) {

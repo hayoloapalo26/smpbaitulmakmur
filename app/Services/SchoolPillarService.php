@@ -4,19 +4,25 @@ namespace App\Services;
 
 use App\Models\BkWorkProgram;
 use App\Models\Classroom;
+use App\Models\DailyAttendance;
 use App\Models\Grade;
 use App\Models\HumasProgram;
 use App\Models\Institution;
+use App\Models\LearningPlan;
+use App\Models\PrayerAttendance;
 use App\Models\ProgramHumas;
 use App\Models\ProgramKesiswaan;
 use App\Models\ProgramKurikulum;
 use App\Models\ProgramSarpras;
+use App\Models\RaporGrade;
+use App\Models\Rppm;
 use App\Models\SchoolPillar;
 use App\Models\SchoolPillarTask;
 use App\Models\Student;
 use App\Models\StudentAchievement;
 use App\Models\TeacherCertificate;
 use App\Models\TeacherSupervision;
+use App\Models\TeachingJournal;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -342,36 +348,158 @@ class SchoolPillarService
                 break;
 
             case 3: // Bidang Kurikulum
-                // Ketercapaian pilar ini murni diambil dari program kerja kurikulum
+                // Indikator pilar kurikulum 100% dari:
+                // - Ketercapaian Program Kerja: 50%
+                // - Fitur Inputan seluruh jurnal mengajar dari guru: 20%
+                // - Fitur Inputan Perangkat Ajar dari seluruh guru: 20%
+                // - Fitur Inputan Nilai dari seluruh guru ke siswa: 10%
+
+                // 1. Program Kerja Kurikulum (Bobot 50%)
                 $programs = self::filterByInstitution(ProgramKurikulum::query(), $institutionId, 'program_kurikulums')
                     ->where('nama_program', 'NOT LIKE', '%Dummy%')
                     ->orderBy('id', 'asc')
                     ->get();
 
-                if ($programs->isNotEmpty()) {
-                    $tasks = $programs->map(function ($m) {
-                        $rawStatus = strtolower($m->status_pelaksanaan ?? '');
-                        $isDone = in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
-                        $isProgress = in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
-                        $pct = $isDone ? 100 : ($isProgress ? 50 : 0);
+                $totalProker = $programs->count();
+                $doneProker = $programs->filter(function ($m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    return in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
+                })->count();
+                $progressProker = $programs->filter(function ($m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    return in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
+                })->count();
 
-                        return (object) [
-                            'id' => 'dynamic_kurikulum_' . $m->id,
-                            'name' => $m->nama_program,
-                            'status' => $isDone ? 'selesai' : 'belum',
-                            'code' => 'WKr',
-                            'assigned_role' => 'WKr',
-                            'is_sop_merah' => false,
-                            'desc' => 'Program Kerja Kurikulum | Status: ' . ($m->status_pelaksanaan ?: 'Rencana') . ' | Sifat: ' . ($m->sifat ?? 'Terjadwal'),
-                            'url' => self::resolveUrlForRoute('program-kurikulums'),
-                            'percentage' => $pct,
-                        ];
-                    })->all();
-                    $selesaiCount = collect($tasks)->where('status', 'selesai')->count();
-                    $customPercentage = count($tasks) > 0 ? (int) round(($selesaiCount / count($tasks)) * 100) : 0;
-                } else {
-                    $tasks = [];
-                    $customPercentage = 0;
+                $pctProker = $totalProker > 0
+                    ? min(100, (($doneProker + ($progressProker * 0.5)) / $totalProker) * 100)
+                    : 0;
+                $bobotProker = round(($pctProker / 100) * 50, 1);
+                $isProkerDone = ($pctProker >= 75);
+
+                // 2. Fitur Inputan Seluruh Jurnal Mengajar dari Guru (Bobot 20%)
+                $activeTeachers = User::getTeachersQuery($institutionId)->count();
+                $teachersWithJournal = TeachingJournal::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->distinct('teacher_id')
+                    ->count('teacher_id');
+                $totalJournals = TeachingJournal::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->count();
+
+                $pctJurnal = $activeTeachers > 0
+                    ? min(100, (int) round(($teachersWithJournal / $activeTeachers) * 100))
+                    : ($totalJournals > 0 ? 100 : 0);
+                $bobotJurnal = round(($pctJurnal / 100) * 20, 1);
+                $isJurnalDone = ($pctJurnal >= 75);
+
+                // 3. Fitur Inputan Perangkat Ajar dari Seluruh Guru (Bobot 20%)
+                $teachersWithRppm = Rppm::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->distinct('guru_id')
+                    ->count('guru_id');
+                $teachersWithLP = LearningPlan::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->distinct('penyusun_id')
+                    ->count('penyusun_id');
+                $teachersWithPerangkat = max($teachersWithRppm, $teachersWithLP);
+                $totalPerangkat = Rppm::query()->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))->count()
+                    + LearningPlan::query()->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))->count();
+
+                $pctPerangkat = $activeTeachers > 0
+                    ? min(100, (int) round(($teachersWithPerangkat / $activeTeachers) * 100))
+                    : ($totalPerangkat > 0 ? 100 : 0);
+                $bobotPerangkat = round(($pctPerangkat / 100) * 20, 1);
+                $isPerangkatDone = ($pctPerangkat >= 75);
+
+                // 4. Fitur Inputan Nilai dari Seluruh Guru ke Siswa (Bobot 10%)
+                $totalSiswa = Student::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->count();
+                $studentsWithGrade = Grade::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->distinct('student_id')
+                    ->count('student_id');
+                $studentsWithRapor = RaporGrade::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->distinct('student_id')
+                    ->count('student_id');
+                $siswaDinilai = max($studentsWithGrade, $studentsWithRapor);
+
+                $pctNilai = $totalSiswa > 0
+                    ? min(100, (int) round(($siswaDinilai / $totalSiswa) * 100))
+                    : (Grade::query()->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))->count() > 0 ? 100 : 0);
+                $bobotNilai = round(($pctNilai / 100) * 10, 1);
+                $isNilaiDone = ($pctNilai >= 75);
+
+                // Akumulasi Bobot Pilar Kurikulum (50 + 20 + 20 + 10 = Max 100%)
+                $customPercentage = min(100, max(0, (int) round($bobotProker + $bobotJurnal + $bobotPerangkat + $bobotNilai)));
+
+                // 4 Indikator Utama Pilar Kurikulum
+                $tasks = [
+                    (object) [
+                        'id' => 'kurikulum_proker',
+                        'name' => 'Ketercapaian Program Kerja Kurikulum (Bobot 50%)',
+                        'status' => $isProkerDone ? 'selesai' : 'belum',
+                        'code' => '3.1',
+                        'assigned_role' => 'WKr',
+                        'is_sop_merah' => false,
+                        'desc' => "Ketercapaian Proker: {$doneProker} selesai, {$progressProker} proses dari {$totalProker} program ({$pctProker}% - Kontribusi: {$bobotProker}% dari 50%)",
+                        'url' => self::resolveUrlForRoute('program-kurikulums'),
+                        'percentage' => (int) round($pctProker),
+                    ],
+                    (object) [
+                        'id' => 'kurikulum_jurnal',
+                        'name' => 'Input Jurnal Mengajar Seluruh Guru (Bobot 20%)',
+                        'status' => $isJurnalDone ? 'selesai' : 'belum',
+                        'code' => '3.2',
+                        'assigned_role' => 'WKr / Seluruh Guru',
+                        'is_sop_merah' => false,
+                        'desc' => "Jurnal Mengajar: {$teachersWithJournal} dari {$activeTeachers} guru aktif ({$totalJournals} jurnal terinput, {$pctJurnal}% - Kontribusi: {$bobotJurnal}% dari 20%)",
+                        'url' => self::resolveUrlForRoute('teaching-journals'),
+                        'percentage' => $pctJurnal,
+                    ],
+                    (object) [
+                        'id' => 'kurikulum_perangkat',
+                        'name' => 'Input Perangkat Ajar Seluruh Guru (Bobot 20%)',
+                        'status' => $isPerangkatDone ? 'selesai' : 'belum',
+                        'code' => '3.3',
+                        'assigned_role' => 'WKr / Seluruh Guru',
+                        'is_sop_merah' => false,
+                        'desc' => "Perangkat Ajar (RPPM/Modul): {$teachersWithPerangkat} dari {$activeTeachers} guru ({$totalPerangkat} modul, {$pctPerangkat}% - Kontribusi: {$bobotPerangkat}% dari 20%)",
+                        'url' => self::resolveUrlForRoute('rppms'),
+                        'percentage' => $pctPerangkat,
+                    ],
+                    (object) [
+                        'id' => 'kurikulum_nilai',
+                        'name' => 'Input Nilai Guru ke Siswa (Bobot 10%)',
+                        'status' => $isNilaiDone ? 'selesai' : 'belum',
+                        'code' => '3.4',
+                        'assigned_role' => 'WKr / Guru Mapel',
+                        'is_sop_merah' => false,
+                        'desc' => "Input Nilai: {$siswaDinilai} dari {$totalSiswa} siswa telah dinilai ({$pctNilai}% - Kontribusi: {$bobotNilai}% dari 10%)",
+                        'url' => self::resolveUrlForRoute('grades'),
+                        'percentage' => $pctNilai,
+                    ],
+                ];
+
+                // Rincian Program Kerja Kurikulum
+                foreach ($programs as $m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    $isDone = in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
+                    $isProgress = in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
+                    $pct = $isDone ? 100 : ($isProgress ? 50 : 0);
+
+                    $tasks[] = (object) [
+                        'id' => 'dynamic_kurikulum_' . $m->id,
+                        'name' => $m->nama_program,
+                        'status' => $isDone ? 'selesai' : 'belum',
+                        'code' => 'WKr',
+                        'assigned_role' => 'WKr',
+                        'is_sop_merah' => false,
+                        'desc' => 'Program Kerja Kurikulum | Status: ' . ($m->status_pelaksanaan ?: 'Rencana') . ' | Sifat: ' . ($m->sifat ?? 'Terjadwal'),
+                        'url' => self::resolveUrlForRoute('program-kurikulums'),
+                        'percentage' => $pct,
+                    ];
                 }
                 break;
 
@@ -437,45 +565,214 @@ class SchoolPillarService
                 break;
 
             case 5: // Kesiswaan
-                // Ketercapaian pilar ini murni diambil dari program kerja kesiswaan
+                // Indikator pilar kesiswaan 100% dari:
+                // - Ketercapaian program kerja: 50%
+                // - Fitur Inputan Prestasi Siswa: 10%
+                // - Fitur Presensi Harian Siswa: 10%
+                // - Fitur Skor Karakter Siswa yang disekolah: 20% (akan full 20 persen jika seluruh siswa nilai karakternya rata-rata di angka 80 ke atas)
+                // - Fitur Presensi Ibadah Siswa: 10% (mencapai 10 persen jika sholat siswa yang terlambat di bawah 90 persen jumlah siswa)
+
+                // 1. Program Kerja Kesiswaan (Bobot 50%)
                 $programs = self::filterByInstitution(ProgramKesiswaan::query(), $institutionId, 'program_kesiswaans')
                     ->where('nama_program', 'NOT LIKE', '%Dummy%')
                     ->orderBy('id', 'asc')
                     ->get();
 
-                if ($programs->isNotEmpty()) {
-                    $tasks = $programs->map(function ($m) {
-                        $rawStatus = strtolower($m->status_pelaksanaan ?? '');
-                        $isDone = in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
-                        $isProgress = in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
-                        $pct = $isDone ? 100 : ($isProgress ? 50 : 0);
+                $totalProker = $programs->count();
+                $doneProker = $programs->filter(function ($m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    return in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
+                })->count();
+                $progressProker = $programs->filter(function ($m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    return in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
+                })->count();
 
-                        return (object) [
-                            'id' => 'dynamic_kesiswaan_' . $m->id,
-                            'name' => $m->nama_program,
-                            'status' => $isDone ? 'selesai' : 'belum',
-                            'code' => 'WKs',
-                            'assigned_role' => 'WKs',
-                            'is_sop_merah' => false,
-                            'desc' => 'Program Kerja Kesiswaan | Status: ' . ($m->status_pelaksanaan ?: 'Rencana') . ' | Sifat: ' . ($m->sifat ?? 'Terjadwal'),
-                            'url' => self::resolveUrlForRoute('program-kesiswaans'),
-                            'percentage' => $pct,
-                        ];
-                    })->all();
-                    $selesaiCount = collect($tasks)->where('status', 'selesai')->count();
-                    $customPercentage = count($tasks) > 0 ? (int) round(($selesaiCount / count($tasks)) * 100) : 0;
+                $pctProker = $totalProker > 0
+                    ? min(100, (($doneProker + ($progressProker * 0.5)) / $totalProker) * 100)
+                    : 0;
+                $bobotProker = round(($pctProker / 100) * 50, 1);
+                $isProkerDone = ($pctProker >= 75);
+
+                // 2. Fitur Inputan Prestasi Siswa (Bobot 10%)
+                $targetPrestasi = max(1, Classroom::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->count());
+                $prestasiCount = StudentAchievement::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->count();
+
+                $pctPrestasi = min(100, (int) round(($prestasiCount / $targetPrestasi) * 100));
+                if ($prestasiCount > 0 && $pctPrestasi < 100) {
+                    $pctPrestasi = max($pctPrestasi, 75);
+                }
+                $bobotPrestasi = round(($pctPrestasi / 100) * 10, 1);
+                $isPrestasiDone = ($pctPrestasi >= 75 || $prestasiCount > 0);
+
+                // 3. Fitur Presensi Harian Siswa (Bobot 10%)
+                $totalSiswa = Student::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->count();
+                $hadirCount = DailyAttendance::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->where('tipe_absen', 'masuk')
+                    ->whereIn('status', ['hadir', 'masuk'])
+                    ->count();
+                $totalAbsen = DailyAttendance::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->where('tipe_absen', 'masuk')
+                    ->count();
+
+                $pctPresensi = $totalAbsen > 0
+                    ? min(100, (int) round(($hadirCount / $totalAbsen) * 100))
+                    : ($totalSiswa > 0 ? 100 : 0);
+                $bobotPresensi = round(($pctPresensi / 100) * 10, 1);
+                $isPresensiDone = ($pctPresensi >= 75);
+
+                // 4. Fitur Skor Karakter Siswa di Sekolah (Bobot 20%)
+                // Aturan: Full 20% jika seluruh siswa nilai karakternya rata-rata di angka 80 ke atas
+                $avgCharacterScore = Student::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->avg('character_score');
+                if ($avgCharacterScore === null) {
+                    $avgCharacterScore = 80;
+                }
+                $avgScoreRound = round($avgCharacterScore, 1);
+
+                if ($avgCharacterScore >= 80) {
+                    $bobotKarakter = 20;
+                    $pctKarakter = 100;
+                    $isKarakterDone = true;
                 } else {
-                    $tasks = [];
-                    $customPercentage = 0;
+                    $bobotKarakter = round(($avgCharacterScore / 80) * 20, 1);
+                    $pctKarakter = (int) round(($avgCharacterScore / 80) * 100);
+                    $isKarakterDone = false;
+                }
+
+                // 5. Fitur Presensi Ibadah Siswa (Bobot 10%)
+                // Aturan: Mencapai 10% jika sholat siswa yang terlambat di bawah 90% jumlah siswa
+                $totalSiswaCount = max(1, $totalSiswa);
+                $latePrayerCount = DailyAttendance::query()
+                    ->when($institutionId, fn($q) => $q->where('institution_id', $institutionId))
+                    ->whereIn('tipe_absen', ['sholat_dhuhur', 'sholat_ashar'])
+                    ->where('is_late', true)
+                    ->distinct('student_id')
+                    ->count('student_id');
+
+                $latePercentage = ($latePrayerCount / $totalSiswaCount) * 100;
+                if ($latePercentage < 90) {
+                    $bobotIbadah = 10;
+                    $pctIbadah = 100;
+                    $isIbadahDone = true;
+                } else {
+                    $bobotIbadah = max(0, round((100 - $latePercentage) / 10, 1));
+                    $pctIbadah = max(0, (int) round(100 - $latePercentage));
+                    $isIbadahDone = false;
+                }
+
+                // Akumulasi Bobot Pilar Kesiswaan (50 + 10 + 10 + 20 + 10 = Max 100%)
+                $customPercentage = min(100, max(0, (int) round($bobotProker + $bobotPrestasi + $bobotPresensi + $bobotKarakter + $bobotIbadah)));
+
+                // 5 Indikator Utama Pilar Kesiswaan
+                $tasks = [
+                    (object) [
+                        'id' => 'kesiswaan_proker',
+                        'name' => 'Ketercapaian Program Kerja Kesiswaan (Bobot 50%)',
+                        'status' => $isProkerDone ? 'selesai' : 'belum',
+                        'code' => '5.1',
+                        'assigned_role' => 'WKs',
+                        'is_sop_merah' => false,
+                        'desc' => "Ketercapaian Proker: {$doneProker} selesai, {$progressProker} proses dari {$totalProker} program ({$pctProker}% - Kontribusi: {$bobotProker}% dari 50%)",
+                        'url' => self::resolveUrlForRoute('program-kesiswaans'),
+                        'percentage' => (int) round($pctProker),
+                    ],
+                    (object) [
+                        'id' => 'kesiswaan_prestasi',
+                        'name' => 'Input Prestasi Siswa (Bobot 10%)',
+                        'status' => $isPrestasiDone ? 'selesai' : 'belum',
+                        'code' => '5.2',
+                        'assigned_role' => 'WKs',
+                        'is_sop_merah' => false,
+                        'desc' => "Prestasi Siswa: {$prestasiCount} prestasi tercatat dari target {$targetPrestasi} ({$pctPrestasi}% - Kontribusi: {$bobotPrestasi}% dari 10%)",
+                        'url' => self::resolveUrlForRoute('student-achievements'),
+                        'percentage' => $pctPrestasi,
+                    ],
+                    (object) [
+                        'id' => 'kesiswaan_presensi',
+                        'name' => 'Presensi Harian Siswa (Bobot 10%)',
+                        'status' => $isPresensiDone ? 'selesai' : 'belum',
+                        'code' => '5.3',
+                        'assigned_role' => 'WKs / Wali Kelas',
+                        'is_sop_merah' => false,
+                        'desc' => "Presensi Masuk: {$hadirCount} hadir dari {$totalAbsen} catatan ({$pctPresensi}% - Kontribusi: {$bobotPresensi}% dari 10%)",
+                        'url' => self::resolveUrlForRoute('daily-attendances'),
+                        'percentage' => $pctPresensi,
+                    ],
+                    (object) [
+                        'id' => 'kesiswaan_karakter',
+                        'name' => 'Skor Karakter Siswa di Sekolah (Bobot 20%)',
+                        'status' => $isKarakterDone ? 'selesai' : 'belum',
+                        'code' => '5.4',
+                        'assigned_role' => 'WKs / Seluruh Guru',
+                        'is_sop_merah' => false,
+                        'desc' => "Rata-rata Karakter: {$avgScoreRound} (Target minimal 80 untuk full 20% - Kontribusi: {$bobotKarakter}% dari 20%)",
+                        'url' => self::resolveUrlForRoute('students'),
+                        'percentage' => $pctKarakter,
+                    ],
+                    (object) [
+                        'id' => 'kesiswaan_ibadah',
+                        'name' => 'Presensi Ibadah Sholat Siswa (Bobot 10%)',
+                        'status' => $isIbadahDone ? 'selesai' : 'belum',
+                        'code' => '5.5',
+                        'assigned_role' => 'WKs / Guru Piket',
+                        'is_sop_merah' => false,
+                        'desc' => "Keterlambatan Sholat: {$latePrayerCount} siswa terlambat (" . round($latePercentage, 1) . "% < target 90% - Kontribusi: {$bobotIbadah}% dari 10%)",
+                        'url' => self::resolveUrlForRoute('daily-attendances'),
+                        'percentage' => $pctIbadah,
+                    ],
+                ];
+
+                // Rincian Program Kerja Kesiswaan
+                foreach ($programs as $m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    $isDone = in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
+                    $isProgress = in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
+                    $pct = $isDone ? 100 : ($isProgress ? 50 : 0);
+
+                    $tasks[] = (object) [
+                        'id' => 'dynamic_kesiswaan_' . $m->id,
+                        'name' => $m->nama_program,
+                        'status' => $isDone ? 'selesai' : 'belum',
+                        'code' => 'WKs',
+                        'assigned_role' => 'WKs',
+                        'is_sop_merah' => false,
+                        'desc' => 'Program Kerja Kesiswaan | Status: ' . ($m->status_pelaksanaan ?: 'Rencana') . ' | Sifat: ' . ($m->sifat ?? 'Terjadwal'),
+                        'url' => self::resolveUrlForRoute('program-kesiswaans'),
+                        'percentage' => $pct,
+                    ];
                 }
                 break;
 
             case 6: // Sarpras
-                // Ketercapaian pilar ini murni diambil dari program kerja sarpras
+                // Indikator pilar sarpras 100% dari Ketercapaian Program Kerja 100%
                 $programs = self::filterByInstitution(ProgramSarpras::query(), $institutionId, 'program_sarpras')
                     ->where('nama_program', 'NOT LIKE', '%Dummy%')
                     ->orderBy('id', 'asc')
                     ->get();
+
+                $totalProker = $programs->count();
+                $doneProker = $programs->filter(function ($m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    return in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
+                })->count();
+                $progressProker = $programs->filter(function ($m) {
+                    $rawStatus = strtolower($m->status_pelaksanaan ?? '');
+                    return in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
+                })->count();
+
+                $customPercentage = $totalProker > 0
+                    ? min(100, (int) round((($doneProker + ($progressProker * 0.5)) / $totalProker) * 100))
+                    : 0;
 
                 if ($programs->isNotEmpty()) {
                     $tasks = $programs->map(function ($m) {
@@ -491,16 +788,13 @@ class SchoolPillarService
                             'code' => 'SP',
                             'assigned_role' => 'SP',
                             'is_sop_merah' => false,
-                            'desc' => 'Program Kerja Sarpras | Status: ' . ($m->status_pelaksanaan ?: 'Rencana') . ' | Sifat: ' . ($m->sifat ?? 'Terjadwal'),
+                            'desc' => 'Program Kerja Sarpras (Bobot 100%) | Status: ' . ($m->status_pelaksanaan ?: 'Rencana') . ' | Sifat: ' . ($m->sifat ?? 'Terjadwal'),
                             'url' => self::resolveUrlForRoute('program-sarpras'),
                             'percentage' => $pct,
                         ];
                     })->all();
-                    $selesaiCount = collect($tasks)->where('status', 'selesai')->count();
-                    $customPercentage = count($tasks) > 0 ? (int) round(($selesaiCount / count($tasks)) * 100) : 0;
                 } else {
                     $tasks = [];
-                    $customPercentage = 0;
                 }
                 break;
 
@@ -550,7 +844,7 @@ class SchoolPillarService
                 break;
 
             case 8: // Humas
-                // Ketercapaian pilar ini murni diambil dari program kerja humas
+                // Indikator pilar humas 100% dari Ketercapaian Program Kerja 100%
                 $programs = self::filterByInstitution(ProgramHumas::query(), $institutionId, 'program_humas')
                     ->where('nama_program', 'NOT LIKE', '%Dummy%')
                     ->orderBy('id', 'asc')
@@ -561,6 +855,30 @@ class SchoolPillarService
                         ->orderBy('id', 'asc')
                         ->get();
                 }
+
+                $totalProker = $programs->count();
+                $doneProker = $programs->filter(function ($m) {
+                    $rawStatus = '';
+                    if (isset($m->status_pelaksanaan)) {
+                        $rawStatus = strtolower($m->status_pelaksanaan);
+                    } elseif (isset($m->status)) {
+                        $rawStatus = strtolower($m->status);
+                    }
+                    return in_array($rawStatus, ['selesai', 'terlaksana', 'sudah']);
+                })->count();
+                $progressProker = $programs->filter(function ($m) {
+                    $rawStatus = '';
+                    if (isset($m->status_pelaksanaan)) {
+                        $rawStatus = strtolower($m->status_pelaksanaan);
+                    } elseif (isset($m->status)) {
+                        $rawStatus = strtolower($m->status);
+                    }
+                    return in_array($rawStatus, ['sedang berjalan', 'berjalan', 'proses']);
+                })->count();
+
+                $customPercentage = $totalProker > 0
+                    ? min(100, (int) round((($doneProker + ($progressProker * 0.5)) / $totalProker) * 100))
+                    : 0;
 
                 if ($programs->isNotEmpty()) {
                     $tasks = $programs->map(function ($m) {
@@ -581,25 +899,36 @@ class SchoolPillarService
                             'code' => 'Hm',
                             'assigned_role' => 'Hm',
                             'is_sop_merah' => false,
-                            'desc' => 'Program Kerja Humas | Status: ' . ($m->status_pelaksanaan ?? ($m->status ?? 'Rencana')) . ' | Sinergi Sekolah & Masyarakat',
+                            'desc' => 'Program Kerja Humas (Bobot 100%) | Status: ' . ($m->status_pelaksanaan ?? ($m->status ?? 'Rencana')) . ' | Sinergi Sekolah & Masyarakat',
                             'url' => self::resolveUrlForRoute('program-humas'),
                             'percentage' => $pct,
                         ];
                     })->all();
-                    $selesaiCount = collect($tasks)->where('status', 'selesai')->count();
-                    $customPercentage = count($tasks) > 0 ? (int) round(($selesaiCount / count($tasks)) * 100) : 0;
                 } else {
                     $tasks = [];
-                    $customPercentage = 0;
                 }
                 break;
 
             case 9: // Layanan Khusus / BK
-                // Ketercapaian pilar ini murni diambil dari program kerja BK
+                // Indikator pilar BK 100% dari Ketercapaian Program Kerja 100%
                 $programs = self::filterByInstitution(BkWorkProgram::query(), $institutionId, 'bk_work_programs')
                     ->where('judul_program', 'NOT LIKE', '%Dummy%')
                     ->orderBy('id', 'asc')
                     ->get();
+
+                $totalProker = $programs->count();
+                $doneProker = $programs->filter(function ($m) {
+                    $statusStr = strtolower($m->status ?? '');
+                    return in_array($statusStr, ['terlaksana', 'selesai', 'sudah']);
+                })->count();
+                $progressProker = $programs->filter(function ($m) {
+                    $statusStr = strtolower($m->status ?? '');
+                    return in_array($statusStr, ['sedang berjalan', 'berjalan', 'proses']);
+                })->count();
+
+                $customPercentage = $totalProker > 0
+                    ? min(100, (int) round((($doneProker + ($progressProker * 0.5)) / $totalProker) * 100))
+                    : 0;
 
                 if ($programs->isNotEmpty()) {
                     $tasks = $programs->map(function ($m) {
@@ -615,16 +944,13 @@ class SchoolPillarService
                             'code' => 'BK',
                             'assigned_role' => 'BK',
                             'is_sop_merah' => false,
-                            'desc' => 'Program Kerja BK | Status: ' . ($m->status ?: 'Rencana') . ' | Bidang: ' . ($m->bidang_layanan ?? 'Umum'),
+                            'desc' => 'Program Kerja BK (Bobot 100%) | Status: ' . ($m->status ?: 'Rencana') . ' | Bidang: ' . ($m->bidang_layanan ?? 'Umum'),
                             'url' => self::resolveUrlForRoute('bk-work-programs'),
                             'percentage' => $pct,
                         ];
                     })->all();
-                    $selesaiCount = collect($tasks)->where('status', 'selesai')->count();
-                    $customPercentage = count($tasks) > 0 ? (int) round(($selesaiCount / count($tasks)) * 100) : 0;
                 } else {
                     $tasks = [];
-                    $customPercentage = 0;
                 }
                 break;
 

@@ -80,6 +80,28 @@ class TeacherMonthlyWorkloadWidget extends Widget
             if (str_contains(strtolower($t->name), 'piket') || str_contains(strtolower($t->username ?? ''), 'piket') || str_contains(strtolower($t->email ?? ''), 'piket')) {
                 continue;
             }
+            if ($instId === 2) {
+                $lowerName = strtolower($t->name ?? '');
+                $lowerEmail = strtolower($t->email ?? '');
+                $lowerUsername = strtolower($t->username ?? '');
+                if (
+                    str_contains($lowerName, 'sd islam') ||
+                    str_contains($lowerName, 'sd baitul') ||
+                    str_contains($lowerName, 'sekolah dasar') ||
+                    str_contains($lowerName, ' sd ') ||
+                    str_starts_with($lowerName, 'sd ') ||
+                    str_ends_with($lowerName, ' sd') ||
+                    str_contains($lowerName, '(sd)') ||
+                    str_contains($lowerName, '- sd') ||
+                    str_contains($lowerEmail, '_sd@') ||
+                    str_contains($lowerEmail, '@sd') ||
+                    str_contains($lowerEmail, 'sd.baitulmakmur') ||
+                    str_contains($lowerUsername, '_sd') ||
+                    str_starts_with($lowerUsername, 'sd_')
+                ) {
+                    continue;
+                }
+            }
             // 1. Beban mingguan
             $schedules = Schedule::withoutGlobalScopes()
                 ->where('institution_id', $instId)
