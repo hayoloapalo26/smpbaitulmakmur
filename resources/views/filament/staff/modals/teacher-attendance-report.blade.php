@@ -105,8 +105,8 @@
     </div>
 
     <!-- Panel Pencarian Guru & Filter Cepat (Hidden saat Cetak) -->
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 bg-gray-50 dark:bg-gray-800/80 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm print:hidden">
-        <div class="flex items-center gap-2 w-full sm:w-auto flex-1 max-w-md">
+    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3.5 bg-gray-50 dark:bg-gray-800/80 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm print:hidden">
+        <div class="flex items-center gap-2 w-full md:w-auto flex-1 max-w-lg">
             <div class="relative w-full">
                 <input
                     type="text"
@@ -125,7 +125,7 @@
                 <span>Cari</span>
             </button>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap justify-start md:justify-end">
             <span class="text-[11px] text-gray-500 font-medium mr-1">Filter:</span>
             <button
                 type="button"
@@ -185,8 +185,8 @@
     </div>
 
     <!-- Tabel Rekap Per JP -->
-    <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse border border-gray-300 dark:border-gray-700">
+    <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+        <table class="w-full min-w-[1000px] text-left text-xs border-collapse border border-gray-300 dark:border-gray-700">
             <thead>
                 <tr class="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-bold">
                     <th class="border border-gray-300 dark:border-gray-700 px-2 py-2 text-center w-8">No</th>

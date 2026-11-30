@@ -221,7 +221,7 @@
                     @endif
                     
                     {{-- TOTAL SISWA & GURU (Inside Terracotta) --}}
-                    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 {{ auth()->user()->hasAnyRole(['kepala_sekolah', 'superadmin']) ? 'lg:grid-cols-3' : '' }} gap-4 mb-6">
                         <a href="{{ \App\Filament\Staff\Resources\StudentResource::getUrl() }}" class="bg-black/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4 flex-1 shadow-sm hover:bg-black/20 transition-all cursor-pointer group">
                             <div class="p-3 rounded-full shadow-md bg-white text-[#D84315] group-hover:scale-110 transition-transform">
                                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
@@ -483,7 +483,7 @@
             ];
         @endphp
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
             @foreach($this->pillarsData as $pillar)
                 @php
                     $tasks = $pillar['tasks'];
@@ -522,26 +522,26 @@
                      x-on:mouseenter="$el.style.borderColor = '{{ $baseHex }}'"
                      x-on:mouseleave="$el.style.borderColor = 'transparent'">
                     
-                    <div class="flex-1 p-6 cursor-pointer flex gap-5 items-center relative overflow-hidden" @click="expanded = !expanded" style="background: linear-gradient(135deg, white 0%, {{$lightHex}} 100%);">
+                    <div class="flex-1 p-5 sm:p-6 cursor-pointer flex gap-3.5 sm:gap-5 items-center relative overflow-hidden" @click="expanded = !expanded" style="background: linear-gradient(135deg, white 0%, {{$lightHex}} 100%);">
                         <div class="absolute -right-6 -bottom-6 opacity-10">
                             <svg class="w-32 h-32" fill="{{$baseHex}}" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/></svg>
                         </div>
                         
                         @if(!empty($pillar['has_percentage']))
-                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center bg-white rounded-full shadow-md z-10">
+                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center bg-white rounded-full shadow-md z-10">
                             <svg class="w-full h-full transform -rotate-90 p-1">
                                 <circle cx="40" cy="40" r="32" stroke="{{$lightHex}}" stroke-width="8" fill="none" />
                                 <circle cx="40" cy="40" r="32" stroke="{{$baseHex}}" stroke-width="8" fill="none" stroke-dasharray="{{ $circ }}" stroke-dashoffset="{{ $dashoffset }}" stroke-linecap="round" class="transition-all duration-1000 ease-out" />
                             </svg>
-                            <span class="absolute inset-0 flex items-center justify-center text-lg font-black" style="color: {{$baseHex}}">{{ $percentage }}%</span>
+                            <span class="absolute inset-0 flex items-center justify-center text-base sm:text-lg font-black" style="color: {{$baseHex}}">{{ $percentage }}%</span>
                         </div>
                         @else
-                        <div class="relative w-24 h-24 shrink-0 flex flex-col items-center justify-center bg-white rounded-full shadow-md z-10 p-2 text-center border-2 border-rose-200">
-                            <x-heroicon-o-banknotes class="w-8 h-8 text-rose-600 mb-0.5" />
+                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex flex-col items-center justify-center bg-white rounded-full shadow-md z-10 p-2 text-center border-2 border-rose-200">
+                            <x-heroicon-o-banknotes class="w-7 h-7 sm:w-8 sm:h-8 text-rose-600 mb-0.5" />
                             <span class="text-[9px] font-black tracking-wider uppercase text-rose-700">Data SPP</span>
                         </div>
                         @endif
-                        <div class="flex-1 z-10">
+                        <div class="flex-1 z-10 min-w-0">
                             <div class="mb-2">
                                 <x-dynamic-component :component="$pillarIcon" class="w-8 h-8 drop-shadow-sm" style="color: {{$baseHex}}" />
                             </div>

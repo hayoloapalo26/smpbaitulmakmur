@@ -1,24 +1,24 @@
 <div class="max-w-7xl mx-auto py-4 sm:py-8 px-2.5 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
     <!-- Top Navigation / Header & Child Switcher -->
-    <div class="bg-white p-5 sm:p-6 shadow-sm sm:rounded-2xl border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
+    <div class="bg-white p-4 sm:p-6 shadow-sm rounded-2xl border border-gray-100 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
+        <div class="flex-1 min-w-0">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Portal Monitoring Orang Tua
             </div>
-            <h2 class="text-xl sm:text-2xl font-black text-gray-900">
+            <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
                 Laporan Harian & Karakter Ananda
             </h2>
-            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">
                 Monitoring terpadu kehadiran, ibadah sholat, presensi mapel, poin karakter, nilai, dan capaian Al-Qur'an.
             </p>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full xl:w-auto">
             <!-- Student Selector (Jika punya >1 anak) -->
             @if($students->isNotEmpty())
-            <div class="relative min-w-[220px]">
+            <div class="relative w-full sm:w-auto min-w-[200px] sm:min-w-[240px]">
                 <label for="studentSelect" class="sr-only">Pilih Anak:</label>
                 <select wire:model.live="selectedStudentId" id="studentSelect" class="block w-full pl-3 pr-10 py-2.5 text-xs sm:text-sm font-bold text-gray-800 bg-emerald-50/60 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 rounded-xl appearance-none cursor-pointer shadow-sm">
                     @foreach($students as $s)
@@ -32,20 +32,20 @@
             @endif
 
             <!-- Date Selector -->
-            <div class="flex items-center gap-2 bg-gray-50 p-1 rounded-xl border border-gray-200">
-                <button type="button" wire:click="setDateToday" class="px-3 py-1.5 text-xs font-bold rounded-lg transition {{ $selectedDate === \Carbon\Carbon::today()->toDateString() ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-200' }}">
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 bg-gray-50 p-1 sm:p-1.5 rounded-xl border border-gray-200 w-full sm:w-auto">
+                <button type="button" wire:click="setDateToday" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-bold rounded-lg transition {{ $selectedDate === \Carbon\Carbon::today()->toDateString() ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-200' }}">
                     Hari Ini
                 </button>
-                <button type="button" wire:click="setDateYesterday" class="px-3 py-1.5 text-xs font-bold rounded-lg transition {{ $selectedDate === \Carbon\Carbon::yesterday()->toDateString() ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-200' }}">
+                <button type="button" wire:click="setDateYesterday" class="flex-1 sm:flex-initial px-3 py-1.5 text-xs font-bold rounded-lg transition {{ $selectedDate === \Carbon\Carbon::yesterday()->toDateString() ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-200' }}">
                     Kemarin
                 </button>
-                <input type="date" wire:model.live="selectedDate" class="text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg px-2 py-1 focus:ring-emerald-500 focus:border-emerald-500">
+                <input type="date" wire:model.live="selectedDate" class="text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg px-2 py-1.5 focus:ring-emerald-500 focus:border-emerald-500 shadow-xs">
             </div>
         </div>
     </div>
 
     @if($students->isEmpty())
-    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-8 text-center space-y-4 shadow-sm">
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm">
         <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
         </div>
@@ -58,37 +58,37 @@
 
     @if($activeStudent)
     <!-- Active Student Hero Header -->
-    <div class="bg-gradient-to-r from-emerald-700 via-teal-600 to-cyan-600 rounded-2xl shadow-xl overflow-hidden relative p-6 sm:p-8 text-white">
+    <div class="bg-gradient-to-r from-emerald-700 via-teal-600 to-cyan-600 rounded-2xl shadow-xl overflow-hidden relative p-5 sm:p-8 text-white">
         <div class="absolute top-0 right-0 -mt-6 -mr-6 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
         <div class="absolute bottom-0 right-40 -mb-6 w-32 h-32 bg-emerald-400/20 rounded-full blur-xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-2xl font-black shadow-inner">
+        <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
+            <div class="flex items-center gap-3.5 sm:gap-4 flex-1 min-w-0">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-xl sm:text-2xl font-black shadow-inner shrink-0">
                     {{ strtoupper(substr($activeStudent->name, 0, 1)) }}
                 </div>
-                <div>
+                <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h2 class="text-2xl sm:text-3xl font-black tracking-tight">{{ $activeStudent->name }}</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30">
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight break-words">{{ $activeStudent->name }}</h2>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30 shrink-0">
                             {{ $activeStudent->classroom?->name ?? 'Belum ada kelas' }}
                         </span>
                     </div>
-                    <p class="text-xs sm:text-sm text-emerald-100 mt-1">
+                    <p class="text-xs sm:text-sm text-emerald-100 mt-1 break-words">
                         NISN: <span class="font-bold text-white">{{ $activeStudent->nisn ?: '-' }}</span>
                         • Wali Kelas: <span class="font-bold text-white">{{ $activeStudent->classroom?->waliKelas?->name ?? 'Belum ditentukan' }}</span>
                     </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 bg-black/20 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/20">
-                <div class="text-right">
+            <div class="flex items-center gap-3 bg-black/20 backdrop-blur-md px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-white/20 shrink-0 self-stretch sm:self-auto justify-between sm:justify-start">
+                <div class="text-left sm:text-right">
                     <p class="text-[10px] text-emerald-200 uppercase tracking-widest font-bold">Periode Tanggal Pantau</p>
-                    <p class="text-sm font-extrabold text-white">
+                    <p class="text-xs sm:text-sm font-extrabold text-white">
                         {{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('l, d F Y') }}
                     </p>
                 </div>
-                <div class="w-8 h-8 rounded-lg bg-emerald-500/40 flex items-center justify-center text-white">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/40 flex items-center justify-center text-white shrink-0">
                     📅
                 </div>
             </div>
@@ -96,7 +96,7 @@
     </div>
 
     <!-- 7 KARTU RINGKASAN CEPAT (7 POIN UTAMA) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
         
         <!-- 1. Presensi Masuk -->
         @php
@@ -104,27 +104,27 @@
             $hasArrival = !empty($arrival);
             $waktuMasuk = $arrival?->waktu_kedatangan ? \Carbon\Carbon::parse($arrival->waktu_kedatangan)->format('H:i') : null;
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border {{ $hasArrival ? ($arrival->is_late ? 'border-amber-300 bg-amber-50/40' : 'border-emerald-200 bg-emerald-50/40') : 'border-gray-200' }} shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-xl p-3 sm:p-3.5 border {{ $hasArrival ? ($arrival->is_late ? 'border-amber-300 bg-amber-50/40' : 'border-emerald-200 bg-emerald-50/40') : 'border-gray-200' }} shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">1. Kehadiran</span>
-                    <span>🕒</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">1. Kehadiran</span>
+                    <span class="shrink-0">🕒</span>
                 </div>
-                <div class="text-sm font-black text-gray-900">
+                <div class="text-xs sm:text-sm font-black text-gray-900 break-words leading-tight">
                     {{ $waktuMasuk ? "{$waktuMasuk} WIB" : ($hasArrival ? ucfirst($arrival->status) : 'Belum Scan') }}
                 </div>
             </div>
             <div class="mt-2">
                 @if($hasArrival)
                     @if($arrival->is_late)
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800">⚠️ Terlambat</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-amber-100 text-amber-800 truncate max-w-full">⚠️ Terlambat</span>
                     @elseif($arrival->status === 'hadir')
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">✓ Tepat Waktu</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-emerald-100 text-emerald-800 truncate max-w-full">✓ Tepat Waktu</span>
                     @else
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 text-blue-800">{{ ucfirst($arrival->status) }}</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-blue-100 text-blue-800 truncate max-w-full">{{ ucfirst($arrival->status) }}</span>
                     @endif
                 @else
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-600">Menunggu</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-gray-100 text-gray-600 truncate max-w-full">Menunggu</span>
                 @endif
             </div>
         </div>
@@ -134,13 +134,13 @@
             $dhuhur = $this->dhuhurPrayer;
             $hasDhuhur = !empty($dhuhur);
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border {{ $hasDhuhur ? 'border-teal-200 bg-teal-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-xl p-3 sm:p-3.5 border {{ $hasDhuhur ? 'border-teal-200 bg-teal-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">2. Sholat Dhuhur</span>
-                    <span>🕌</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">2. Sholat Dhuhur</span>
+                    <span class="shrink-0">🕌</span>
                 </div>
-                <div class="text-sm font-black text-gray-900">
+                <div class="text-xs sm:text-sm font-black text-gray-900 break-words leading-tight">
                     @if($hasDhuhur)
                         {{ $dhuhur->status === 'halangan' ? 'Halangan' : (in_array($dhuhur->status, ['hadir', 'masuk']) ? ($dhuhur->is_khusyu ? 'Tepat Waktu' : 'Masbuk') : ucfirst($dhuhur->status)) }}
                     @else
@@ -151,16 +151,16 @@
             <div class="mt-2">
                 @if($hasDhuhur)
                     @if($dhuhur->status === 'halangan')
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-purple-100 text-purple-800">🌸 Halangan</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-purple-100 text-purple-800 truncate max-w-full">🌸 Halangan</span>
                     @elseif(in_array($dhuhur->status, ['hadir', 'masuk']))
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded {{ $dhuhur->is_khusyu ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800' }}">
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded {{ $dhuhur->is_khusyu ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800' }} truncate max-w-full">
                             {{ $dhuhur->is_khusyu ? '✓ Khusyu' : '⏳ Masbuk' }}
                         </span>
                     @else
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-800">{{ ucfirst($dhuhur->status) }}</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-rose-100 text-rose-800 truncate max-w-full">{{ ucfirst($dhuhur->status) }}</span>
                     @endif
                 @else
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-600">Jadwal Dhuhur</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-gray-100 text-gray-600 truncate max-w-full">Jadwal Dhuhur</span>
                 @endif
             </div>
         </div>
@@ -170,13 +170,13 @@
             $ashar = $this->asharPrayer;
             $hasAshar = !empty($ashar);
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border {{ $hasAshar ? 'border-teal-200 bg-teal-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-xl p-3 sm:p-3.5 border {{ $hasAshar ? 'border-teal-200 bg-teal-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">3. Sholat Ashar</span>
-                    <span>🕌</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">3. Sholat Ashar</span>
+                    <span class="shrink-0">🕌</span>
                 </div>
-                <div class="text-sm font-black text-gray-900">
+                <div class="text-xs sm:text-sm font-black text-gray-900 break-words leading-tight">
                     @if($hasAshar)
                         {{ $ashar->status === 'halangan' ? 'Halangan' : (in_array($ashar->status, ['hadir', 'masuk']) ? ($ashar->is_khusyu ? 'Tepat Waktu' : 'Masbuk') : ucfirst($ashar->status)) }}
                     @else
@@ -187,16 +187,16 @@
             <div class="mt-2">
                 @if($hasAshar)
                     @if($ashar->status === 'halangan')
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-purple-100 text-purple-800">🌸 Halangan</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-purple-100 text-purple-800 truncate max-w-full">🌸 Halangan</span>
                     @elseif(in_array($ashar->status, ['hadir', 'masuk']))
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded {{ $ashar->is_khusyu ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800' }}">
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded {{ $ashar->is_khusyu ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800' }} truncate max-w-full">
                             {{ $ashar->is_khusyu ? '✓ Khusyu' : '⏳ Masbuk' }}
                         </span>
                     @else
-                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-800">{{ ucfirst($ashar->status) }}</span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-rose-100 text-rose-800 truncate max-w-full">{{ ucfirst($ashar->status) }}</span>
                     @endif
                 @else
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-600">Jadwal Ashar</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-gray-100 text-gray-600 truncate max-w-full">Jadwal Ashar</span>
                 @endif
             </div>
         </div>
@@ -207,23 +207,23 @@
             $countSubj = $subjAtts->count();
             $countHadirSubj = $subjAtts->where('status', 'hadir')->count();
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border {{ $countSubj > 0 ? 'border-sky-200 bg-sky-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-xl p-3 sm:p-3.5 border {{ $countSubj > 0 ? 'border-sky-200 bg-sky-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">4. Presensi Mapel</span>
-                    <span>📚</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">4. Presensi Mapel</span>
+                    <span class="shrink-0">📚</span>
                 </div>
-                <div class="text-sm font-black text-gray-900">
+                <div class="text-xs sm:text-sm font-black text-gray-900 break-words leading-tight">
                     {{ $countSubj > 0 ? "{$countHadirSubj} / {$countSubj} Mapel" : 'Belum Ada Jurnal' }}
                 </div>
             </div>
             <div class="mt-2">
                 @if($countSubj > 0)
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-sky-100 text-sky-800">
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-sky-100 text-sky-800 truncate max-w-full">
                         {{ $countHadirSubj == $countSubj ? '✓ Lengkap Hadir' : '⚠️ Ada Izin/Absen' }}
                     </span>
                 @else
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-600">Mengikuti KBM</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-gray-100 text-gray-600 truncate max-w-full">Mengikuti KBM</span>
                 @endif
             </div>
         </div>
@@ -234,25 +234,25 @@
             $plusPoints = $charLogs->where('point_change', '>', 0)->sum('point_change');
             $minusPoints = $charLogs->where('point_change', '<', 0)->sum('point_change');
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border border-purple-200 bg-purple-50/40 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-xl p-3 sm:p-3.5 border border-purple-200 bg-purple-50/40 shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">5. Skor Karakter</span>
-                    <span>⭐</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">5. Skor Karakter</span>
+                    <span class="shrink-0">⭐</span>
                 </div>
-                <div class="text-sm font-black text-gray-900">
+                <div class="text-xs sm:text-sm font-black text-gray-900 break-words leading-tight">
                     {{ $activeStudent->character_score ?? ($schoolScoreTotal + $homeScoreTotal) }} Poin
                 </div>
             </div>
             <div class="mt-2 flex items-center gap-1 flex-wrap">
                 @if($plusPoints > 0)
-                    <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">+{{ $plusPoints }}</span>
+                    <span class="inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">+{{ $plusPoints }}</span>
                 @endif
                 @if($minusPoints < 0)
-                    <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-800">{{ $minusPoints }}</span>
+                    <span class="inline-block px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-rose-100 text-rose-800">{{ $minusPoints }}</span>
                 @endif
                 @if($plusPoints == 0 && $minusPoints == 0)
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-600">Stabil</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-gray-100 text-gray-600">Stabil</span>
                 @endif
             </div>
         </div>
@@ -263,36 +263,36 @@
             $countViolations = $violations->count();
             $sikap = $this->sikapPredikat;
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border {{ $countViolations > 0 ? 'border-rose-300 bg-rose-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-xl p-3 sm:p-3.5 border {{ $countViolations > 0 ? 'border-rose-300 bg-rose-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">6. Pelanggaran</span>
-                    <span>⚠️</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">6. Pelanggaran</span>
+                    <span class="shrink-0">⚠️</span>
                 </div>
-                <div class="text-sm font-black text-gray-900">
+                <div class="text-xs sm:text-sm font-black text-gray-900 break-words leading-tight">
                     {{ $countViolations > 0 ? "{$countViolations} Catatan" : '0 Pelanggaran' }}
                 </div>
             </div>
             <div class="mt-2">
                 @if($countViolations > 0)
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-800">⚠️ Ada Poin Minus</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-rose-100 text-rose-800 truncate max-w-full">⚠️ Ada Poin Minus</span>
                 @else
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">✓ Sikap {{ $sikap['predikat'] }}</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-emerald-100 text-emerald-800 truncate max-w-full">✓ Sikap {{ $sikap['predikat'] }}</span>
                 @endif
             </div>
         </div>
 
-        <!-- 7. Capaian Al-Qur'an -->
+        <!-- 7. Capaian Al-Qur'an (Spans 2 cols on mobile 2-col layout) -->
         @php
             $quranToday = $this->quranAchievementsToday->first() ?: $this->recentQuranAchievements->first();
         @endphp
-        <div class="bg-white rounded-xl p-3.5 border {{ $quranToday ? 'border-amber-200 bg-amber-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between">
+        <div class="col-span-2 sm:col-span-1 md:col-span-1 bg-white rounded-xl p-3 sm:p-3.5 border {{ $quranToday ? 'border-amber-200 bg-amber-50/40' : 'border-gray-200' }} shadow-sm flex flex-col justify-between h-full min-w-0 transition-all">
             <div>
                 <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span class="font-bold uppercase tracking-wider text-[10px]">7. Al-Qur'an</span>
-                    <span>📖</span>
+                    <span class="font-bold uppercase tracking-wider text-[10px] truncate">7. Al-Qur'an</span>
+                    <span class="shrink-0">📖</span>
                 </div>
-                <div class="text-xs font-black text-gray-900 truncate">
+                <div class="text-xs sm:text-sm font-black text-gray-900 truncate">
                     @if($quranToday)
                         {{ $quranToday->surah ?: 'Ziyadah' }} ({{ $quranToday->ayah ?: '-' }})
                     @else
@@ -302,11 +302,11 @@
             </div>
             <div class="mt-2">
                 @if($quranToday)
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800">
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-amber-100 text-amber-800 truncate max-w-full">
                         {{ $quranToday->predikat ?: 'Mumtaz' }}
                     </span>
                 @else
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-600">Menunggu</span>
+                    <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-medium rounded bg-gray-100 text-gray-600 truncate max-w-full">Menunggu</span>
                 @endif
             </div>
         </div>
@@ -314,29 +314,29 @@
     </div>
 
     <!-- TABS NAVIGASI 7 FITUR LENGKAP -->
-    <div class="flex items-center gap-2 overflow-x-auto border-b border-gray-200 pb-2">
-        <button type="button" wire:click="setActiveTab('semua')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'semua' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto border-b border-gray-200 pb-2.5 -mx-2.5 px-2.5 sm:mx-0 sm:px-0 flex-nowrap scroll-smooth">
+        <button type="button" wire:click="setActiveTab('semua')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'semua' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             📑 Tampilkan Semua
         </button>
-        <button type="button" wire:click="setActiveTab('presensi')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'presensi' ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('presensi')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'presensi' ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             🕒 Presensi & Sholat (1-2)
         </button>
-        <button type="button" wire:click="setActiveTab('mapel')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'mapel' ? 'bg-sky-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('mapel')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'mapel' ? 'bg-sky-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             📚 Kehadiran Mapel (3)
         </button>
-        <button type="button" wire:click="setActiveTab('karakter')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'karakter' ? 'bg-purple-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('karakter')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'karakter' ? 'bg-purple-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             ⭐ Skor Karakter (4)
         </button>
-        <button type="button" wire:click="setActiveTab('pelanggaran')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'pelanggaran' ? 'bg-rose-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('pelanggaran')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'pelanggaran' ? 'bg-rose-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             ⚠️ Pelanggaran Siswa (5)
         </button>
-        <button type="button" wire:click="setActiveTab('nilai')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'nilai' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('nilai')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'nilai' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             📝 Nilai Harian (6)
         </button>
-        <button type="button" wire:click="setActiveTab('quran')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'quran' ? 'bg-amber-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('quran')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'quran' ? 'bg-amber-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             📖 Capaian Qur'an (7)
         </button>
-        <button type="button" wire:click="setActiveTab('amaliyah')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition {{ $activeTab === 'amaliyah' ? 'bg-teal-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
+        <button type="button" wire:click="setActiveTab('amaliyah')" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition {{ $activeTab === 'amaliyah' ? 'bg-teal-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100' }}">
             🏡 Checklist Rumah & Rapor
         </button>
     </div>
@@ -517,8 +517,8 @@
             @endphp
 
             @if($subjectAtts->isNotEmpty())
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
+                <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                    <table class="w-full min-w-[620px] text-left text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-sky-50/70 text-sky-900 border-b border-sky-100 font-bold">
                                 <th class="px-4 py-3">Jam Ke</th>
@@ -705,8 +705,8 @@
                     </p>
                 </div>
             @else
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
+                <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                    <table class="w-full min-w-[720px] text-left text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-rose-50/70 text-rose-900 border-b border-rose-100 font-bold">
                                 <th class="px-4 py-3">Tanggal & Jam</th>
@@ -794,8 +794,8 @@
             @if($recentGrades->isNotEmpty())
                 <div class="pt-4 border-t border-gray-100">
                     <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-3">Daftar Penilaian Harian Terbaru:</h4>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs sm:text-sm">
+                    <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                        <table class="w-full min-w-[660px] text-left text-xs sm:text-sm">
                             <thead>
                                 <tr class="bg-indigo-50/60 text-indigo-900 border-b border-indigo-100 font-bold">
                                     <th class="px-4 py-2.5">Tanggal</th>

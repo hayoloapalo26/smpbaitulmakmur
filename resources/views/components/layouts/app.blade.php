@@ -24,6 +24,24 @@
                 font-size: 16px !important;
             }
         }
+        /* Smooth scrolling & clean scrollbars for mobile & tablet */
+        .overflow-x-auto {
+            -webkit-overflow-scrolling: touch;
+        }
+        .overflow-x-auto::-webkit-scrollbar,
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 5px;
+            width: 5px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb,
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-track,
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
     </style>
 
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
