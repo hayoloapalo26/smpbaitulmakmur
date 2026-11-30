@@ -273,6 +273,33 @@ class ManagePresensiIzinSiswa extends ManageRecords
                 })
                 ->openUrlInNewTab(),
 
+            // 1.5. Tarik & Sinkronisasi Log Mesin Fingerspot Cloud Langsung
+            Actions\Action::make('sinkron_fingerspot')
+                ->label('🔄 Tarik Mesin Fingerspot')
+                ->icon('heroicon-o-arrow-path')
+                ->color('warning')
+                ->action(function () {
+                    $controller = new FingerspotAttendanceController();
+                    $todayWib = Carbon::now('Asia/Jakarta')->toDateString();
+                    $date = $this->filterTanggal ?: $todayWib;
+                    $res = $controller->pullFromCloudApi('C260B8851F1C1030', $date, $date);
+
+                    if ($res['success'] ?? false) {
+                        Notification::make()
+                            ->title('Sinkronisasi Fingerspot Berhasil')
+                            ->body(($res['message'] ?? 'Data berhasil ditarik.') . " (Total scan ditarik: " . ($res['total_logs'] ?? 0) . ", Baru/Diperbarui: " . ($res['inserted'] ?? 0) . ")")
+                            ->success()
+                            ->send();
+                    } else {
+                        Notification::make()
+                            ->title('Gagal Sinkronisasi Fingerspot')
+                            ->body($res['message'] ?? 'Koneksi ke Fingerspot Cloud gagal.')
+                            ->danger()
+                            ->send();
+                    }
+                    $this->resetTable();
+                }),
+
             // 2. Input Presensi Kolektif Per Kelas
             Actions\Action::make('presensi_kolektif')
                 ->label('Presensi Kolektif Rombel')

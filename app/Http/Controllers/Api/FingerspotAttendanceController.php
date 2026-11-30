@@ -702,10 +702,11 @@ class FingerspotAttendanceController extends Controller
     {
         $config = $this->getCloudConfig();
         $apiKey = $this->getConfiguredApiKey();
-        $resolvedCloudId = trim((string) ($cloudId ?: ($config['cloud_id'] ?? 'C260B8851F1C1030')));
+        $defaultCloudId = config('services.fingerspot.cloud_id') ?: (env('FINGERSPOT_CLOUD_ID') ?: 'C260B8851F1C1030');
+        $resolvedCloudId = trim((string) ($cloudId ?: ($config['cloud_id'] ?? $defaultCloudId)));
 
-        if ($resolvedCloudId === 'C2688851F1C1830' || empty($resolvedCloudId)) {
-            $resolvedCloudId = 'C260B8851F1C1030';
+        if ($resolvedCloudId === 'C2688851F1C1830' || str_contains($resolvedCloudId, 'TEST') || empty($resolvedCloudId)) {
+            $resolvedCloudId = $defaultCloudId;
         }
 
         $this->saveCloudConfig(['cloud_id' => $resolvedCloudId]);
@@ -1000,11 +1001,11 @@ class FingerspotAttendanceController extends Controller
             : "fs_lock_{$student->id}_{$today}_{$rule['lock_group']}";
 
         return $this->runWithLock($lockKey, function () use ($student, $now, $today, $minutePrefix, $metode, $tipe, $rule, $institutionId, $systemUserId, $pin, $isTrialUser) {
-            // Cek apakah siswa sudah tercatat Sakit / Izin / Alpa hari ini oleh Guru Piket
+            // Cek apakah siswa sudah tercatat Sakit / Izin hari ini oleh Guru Piket (Surat Izin Resmi)
             $excusedToday = DailyAttendance::withoutGlobalScopes()
                 ->where('student_id', $student->id)
                 ->where('tanggal', $today)
-                ->whereIn('status', ['sakit', 'izin', 'alpa'])
+                ->whereIn('status', ['sakit', 'izin'])
                 ->first();
 
             if ($excusedToday && $tipe !== 'masuk' && !$isTrialUser) {
@@ -1062,11 +1063,13 @@ class FingerspotAttendanceController extends Controller
 
                     $incomingTime = $now->format('H:i:s');
                     $existingTime = $existingSession->waktu_kedatangan;
+                    $isTimeMissing = empty($existingTime) || trim((string)$existingTime) === '-' || trim((string)$existingTime) === '00:00:00';
 
                     // Jika data yang sudah ada belum memiliki waktu_kedatangan (misal dibuat otomatis dari Jurnal Mengajar atau presensi manual tanpa jam scan)
+                    // ATAU status sebelumnya adalah alpa
                     // ATAU scan masuk memiliki jam LEBIH AWAL daripada data yang sudah ada (misal keterlambatan transmisi cloud / scan ulang setelah scan awal tertunda),
                     // maka perbarui data ke scan pertama yang sebenarnya!
-                    if (empty($existingTime) || $incomingTime < $existingTime) {
+                    if ($isTimeMissing || $incomingTime < $existingTime || $existingSession->status === 'alpa') {
                         $timing = $this->evaluateAttendanceTiming($tipe, $now, $metode);
                         $existingSession->update([
                             'waktu_kedatangan' => $incomingTime,
@@ -1080,12 +1083,12 @@ class FingerspotAttendanceController extends Controller
 
                         return [
                             'status'     => 'success',
-                            'action'     => empty($existingTime) ? 'filled_missing_finger_scan' : 'updated_to_earlier_first_scan',
+                            'action'     => $isTimeMissing ? 'filled_missing_finger_scan' : ($existingSession->status === 'alpa' ? 'overrode_alpa_with_finger_scan' : 'updated_to_earlier_first_scan'),
                             'student'    => $student->name,
                             'tipe'       => $tipe,
                             'jam'        => $now->format('H:i'),
                             'is_late'    => $timing['is_late'],
-                            'message'    => "Presensi {$student->name} diperbarui ke jam scan: {$incomingTime}",
+                            'message'    => "Presensi {$student->name} ({$rule['label']}) diperbarui ke jam scan: {$incomingTime}",
                         ];
                     }
 
@@ -1232,9 +1235,9 @@ class FingerspotAttendanceController extends Controller
         $isPutri = $student && $student->jenis_kelamin === 'P';
 
         // Batas awal sesi siang:
-        // - Khusus hari Jum'at untuk santri putra (atau tanpa gender khusus): Sesi Sholat Jum'at dimulai pukul 11:00 WIB (660 menit)
-        // - Hari Jum'at untuk siswi putri (Kegiatan Keputrian) & hari biasa: dimulai pukul 11:30 WIB (690 menit)
-        $startSiangMinutes = ($isJumat && ($isPutra || !$student)) ? (11 * 60) : (11 * 60 + 30);
+        // Seluruh hari: Sesi Sholat Dhuhur / Jum'at dimulai pukul 11:00 WIB (660 menit)
+        // karena santri jam pelajaran pagi selesai dan mulai persiapan wudhu/sholat serta scan finger mulai 11:00 - 11:30 WIB.
+        $startSiangMinutes = 11 * 60;
 
         // Sebelum batas siang -> Sesi Masuk Pagi
         if ($totalMinutes < $startSiangMinutes) {
@@ -1511,8 +1514,8 @@ class FingerspotAttendanceController extends Controller
         $stored = $this->readJsonFile(self::CONFIG_FILE, []);
         $storedCloudId = trim((string) ($stored['cloud_id'] ?? ''));
 
-        // Koreksi typo lama C2688851F1C1830 secara otomatis
-        if ($storedCloudId === 'C2688851F1C1830' || empty($storedCloudId)) {
+        // Koreksi typo lama C2688851F1C1830 atau nilai TEST secara otomatis
+        if ($storedCloudId === 'C2688851F1C1830' || str_contains($storedCloudId, 'TEST') || empty($storedCloudId)) {
             $storedCloudId = 'C260B8851F1C1030';
             $stored['cloud_id'] = $storedCloudId;
             $this->writeJsonFile(self::CONFIG_FILE, $stored);
@@ -1522,7 +1525,7 @@ class FingerspotAttendanceController extends Controller
             ?: config('services.fingerspot.cloud_id')
             ?: $storedCloudId;
 
-        if ($cloudId === 'C2688851F1C1830' || empty($cloudId)) {
+        if ($cloudId === 'C2688851F1C1830' || str_contains($cloudId, 'TEST') || empty($cloudId)) {
             $cloudId = 'C260B8851F1C1030';
         }
 
@@ -1539,7 +1542,7 @@ class FingerspotAttendanceController extends Controller
     public function saveCloudConfig(array $data): void
     {
         $current = $this->readJsonFile(self::CONFIG_FILE, []);
-        if (isset($data['cloud_id']) && (trim((string) $data['cloud_id']) === 'C2688851F1C1830' || empty(trim((string) $data['cloud_id'])))) {
+        if (isset($data['cloud_id']) && (trim((string) $data['cloud_id']) === 'C2688851F1C1830' || str_contains(trim((string) $data['cloud_id']), 'TEST') || empty(trim((string) $data['cloud_id'])))) {
             $data['cloud_id'] = 'C260B8851F1C1030';
         }
         $merged = array_merge($current, $data);
@@ -1550,7 +1553,7 @@ class FingerspotAttendanceController extends Controller
     {
         try {
             $cleanId = trim($cloudId);
-            if ($cleanId === 'C2688851F1C1830' || empty($cleanId)) {
+            if ($cleanId === 'C2688851F1C1830' || str_contains($cleanId, 'TEST') || empty($cleanId)) {
                 $cleanId = 'C260B8851F1C1030';
             }
             $config = $this->readJsonFile(self::CONFIG_FILE, []);

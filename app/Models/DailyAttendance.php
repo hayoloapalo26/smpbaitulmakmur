@@ -88,6 +88,7 @@ class DailyAttendance extends Model
                     'sholat_dhuha'  => 'Dhuha',
                     'sholat_dhuhur' => 'Dhuhur',
                     'sholat_ashar'  => 'Ashar',
+                    'keputrian'     => 'Dhuhur',
                 ];
 
                 if (isset($sholatMap[$attendance->tipe_absen])) {

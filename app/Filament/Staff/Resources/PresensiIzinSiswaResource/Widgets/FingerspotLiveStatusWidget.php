@@ -31,6 +31,9 @@ class FingerspotLiveStatusWidget extends Widget
             if ($pullCloud) {
                 $config = $controller->getCloudConfig();
                 $cloudId = $config['cloud_id'] ?? 'C260B8851F1C1030';
+                if (empty($cloudId) || str_contains($cloudId, 'TEST') || $cloudId === 'C2688851F1C1830') {
+                    $cloudId = 'C260B8851F1C1030';
+                }
                 $pullResult = $controller->pullFromCloudApi($cloudId);
                 $newLogsCount = (int) ($pullResult['inserted'] ?? 0);
                 $lastActivity = (string) ($pullResult['device_info']['last_activity'] ?? '');
