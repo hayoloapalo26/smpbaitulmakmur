@@ -35,6 +35,10 @@ class Dashboard extends BaseDashboard
             redirect()->route('portal.student')->send();
             return;
         }
+
+        if ($user) {
+            \App\Services\SchoolNotificationService::checkAndSendDailyReminders($user->institution_id ?? 2, $user);
+        }
     }
 
     public function getWidgets(): array
@@ -403,6 +407,26 @@ class Dashboard extends BaseDashboard
             ->count();
         if ($pendingLeaves > 0) {
             $news .= "⏳ **Perizinan Guru:** {$pendingLeaves} pengajuan izin menunggu persetujuan Kepala Sekolah/Wakakur.\n\n";
+        }
+
+        $todayStr = \Carbon\Carbon::today()->toDateString();
+        $hariName = \App\Models\Schedule::getIndonesianDayName($todayStr);
+        $schedulesToday = \App\Models\Schedule::withoutGlobalScopes()
+            ->where('institution_id', $instId ?: 2)
+            ->where('hari', $hariName)
+            ->whereNotNull('teacher_id')
+            ->pluck('teacher_id')
+            ->unique();
+        if ($schedulesToday->isNotEmpty()) {
+            $filledTeacherIds = \App\Models\TeachingJournal::withoutGlobalScopes()
+                ->where('institution_id', $instId ?: 2)
+                ->whereDate('tanggal', $todayStr)
+                ->pluck('teacher_id')
+                ->unique();
+            $missingJournals = $schedulesToday->diff($filledTeacherIds)->count();
+            if ($missingJournals > 0) {
+                $news .= "📖 **Jurnal Mengajar:** Terdapat {$missingJournals} guru terjadwal hari ini yang belum mengisi jurnal mengajar.\n\n";
+            }
         }
 
         if (empty(trim($news))) {

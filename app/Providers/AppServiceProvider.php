@@ -18,6 +18,16 @@ use App\Models\News;
 use App\Observers\NewsObserver;
 use App\Models\ParentSummon;
 use App\Observers\ParentSummonObserver;
+use App\Models\TeacherLeaveRequest;
+use App\Observers\TeacherLeaveRequestObserver;
+use App\Models\TeachingJournal;
+use App\Observers\TeachingJournalObserver;
+use App\Models\EmptyClassLog;
+use App\Observers\EmptyClassLogObserver;
+use App\Models\StudentViolationLog;
+use App\Observers\StudentViolationLogObserver;
+use App\Models\StudentAchievement;
+use App\Observers\StudentAchievementObserver;
 use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
@@ -42,6 +52,11 @@ class AppServiceProvider extends ServiceProvider
         MeetingMinute::observe(MeetingMinuteObserver::class);
         News::observe(NewsObserver::class);
         ParentSummon::observe(ParentSummonObserver::class);
+        TeacherLeaveRequest::observe(TeacherLeaveRequestObserver::class);
+        TeachingJournal::observe(TeachingJournalObserver::class);
+        EmptyClassLog::observe(EmptyClassLogObserver::class);
+        StudentViolationLog::observe(StudentViolationLogObserver::class);
+        StudentAchievement::observe(StudentAchievementObserver::class);
 
         Gate::before(function ($user, $ability) {
             // 1. Hak Akses Mutlak (Superadmin)
