@@ -675,28 +675,18 @@
                                     @if(!empty($isTahsin))
                                         {{-- 1. Tahsin: Dropdown Jilid Berapa --}}
                                         <td class="px-2 py-3 bg-emerald-50/20 dark:bg-emerald-950/10">
-                                            <div class="space-y-1">
-                                                <select
-                                                    :disabled="!getItem(student.id).active"
-                                                    :value="getItem(student.id).surah"
-                                                    @change="updateZiyadahSurah(student.id, $event.target.value)"
-                                                    class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-gray-800/40"
-                                                    :class="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? 'text-center font-bold text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/60' : ''"
-                                                >
-                                                    <option value="tidak_menyetor" class="font-bold text-gray-700 dark:text-gray-300">- (Tidak Setor)</option>
-                                                    <template x-for="(label, key) in jilidOptions" :key="'z-jilid-' + key">
-                                                        <option :value="key" x-text="label" :selected="String(key) === String(getItem(student.id).surah)"></option>
-                                                    </template>
-                                                </select>
-                                                <button
-                                                    type="button"
-                                                    x-show="getItem(student.id).active"
-                                                    @click="toggleTidakMenyetorZiyadah(student.id)"
-                                                    class="text-[9px] font-medium transition block text-center w-full"
-                                                    :class="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? 'text-emerald-600 hover:text-emerald-700 font-bold' : 'text-gray-400 hover:text-rose-600'"
-                                                    x-text="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? '🔄 Pulihkan Setoran' : '❌ Tidak Setor'"
-                                                ></button>
-                                            </div>
+                                            <select
+                                                :disabled="!getItem(student.id).active"
+                                                :value="getItem(student.id).surah"
+                                                @change="updateZiyadahSurah(student.id, $event.target.value)"
+                                                class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-gray-800/40"
+                                                :class="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? 'text-center font-bold text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/60' : ''"
+                                            >
+                                                <option value="tidak_menyetor" class="font-bold text-gray-700 dark:text-gray-300">- (Tidak Ada / Tidak Setor)</option>
+                                                <template x-for="(label, key) in jilidOptions" :key="'z-jilid-' + key">
+                                                    <option :value="key" x-text="label" :selected="String(key) === String(getItem(student.id).surah)"></option>
+                                                </template>
+                                            </select>
                                         </td>
 
                                         {{-- 1. Tahsin: Kolom Ketik Halaman Berapa --}}
@@ -817,28 +807,18 @@
 
                                         {{-- 1. Ziyadah: Dropdown Surat --}}
                                         <td class="px-2 py-3 bg-emerald-50/20 dark:bg-emerald-950/10">
-                                            <div class="space-y-1">
-                                                <select
-                                                    :disabled="!getItem(student.id).active"
-                                                    :value="getItem(student.id).surah"
-                                                    @change="updateZiyadahSurah(student.id, $event.target.value)"
-                                                    class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-gray-800/40"
-                                                    :class="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? 'text-center font-bold text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/60' : ''"
-                                                >
-                                                    <option value="tidak_menyetor" class="font-bold text-gray-700 dark:text-gray-300">- (Tidak Setor)</option>
-                                                    <template x-for="(name, num) in surahs" :key="'z-surah-' + num">
-                                                        <option :value="num" x-text="num + '. ' + name" :selected="String(num) === String(getItem(student.id).surah)"></option>
-                                                    </template>
-                                                </select>
-                                                <button
-                                                    type="button"
-                                                    x-show="getItem(student.id).active"
-                                                    @click="toggleTidakMenyetorZiyadah(student.id)"
-                                                    class="text-[9px] font-medium transition block text-center w-full"
-                                                    :class="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? 'text-emerald-600 hover:text-emerald-700 font-bold' : 'text-gray-400 hover:text-rose-600'"
-                                                    x-text="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? '🔄 Pulihkan Setoran' : '❌ Tidak Setor'"
-                                                ></button>
-                                            </div>
+                                            <select
+                                                :disabled="!getItem(student.id).active"
+                                                :value="getItem(student.id).surah"
+                                                @change="updateZiyadahSurah(student.id, $event.target.value)"
+                                                class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-gray-800/40"
+                                                :class="(getItem(student.id).surah === 'tidak_menyetor' || getItem(student.id).surah === '-') ? 'text-center font-bold text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/60' : ''"
+                                            >
+                                                <option value="tidak_menyetor" class="font-bold text-gray-700 dark:text-gray-300">- (Tidak Ada / Tidak Setor)</option>
+                                                <template x-for="(name, num) in surahs" :key="'z-surah-' + num">
+                                                    <option :value="num" x-text="num + '. ' + name" :selected="String(num) === String(getItem(student.id).surah)"></option>
+                                                </template>
+                                            </select>
                                         </td>
 
                                         {{-- 1. Ziyadah: Kolom Ketik Ayat --}}

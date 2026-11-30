@@ -281,7 +281,7 @@ class QuranAchievement extends Model
         ];
 
         if ($includeTidakMenyetor) {
-            return ['tidak_menyetor' => '- (Tidak Setor)'] + $options;
+            return ['tidak_menyetor' => '- (Tidak Ada / Tidak Setor)'] + $options;
         }
 
         return $options;

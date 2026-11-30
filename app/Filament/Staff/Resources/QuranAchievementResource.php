@@ -332,9 +332,9 @@ class QuranAchievementResource extends Resource
                             ->options(function (Forms\Get $get) use ($surahs) {
                                 $isTahsin = ($get('program') ?? Auth::user()?->getQuranSpecializationKey()) === 'tahsin';
                                 if ($isTahsin) {
-                                    return ['tidak_menyetor' => '- (Tidak Setor)'] + QuranAchievement::getJilidOptions();
+                                    return ['tidak_menyetor' => '- (Tidak Ada / Tidak Setor)'] + QuranAchievement::getJilidOptions();
                                 }
-                                return ['tidak_menyetor' => '- (Tidak Setor)'] + $surahs;
+                                return ['tidak_menyetor' => '- (Tidak Ada / Tidak Setor)'] + $surahs;
                             })
                             ->searchable()
                             ->default(fn (Forms\Get $get) => ($get('program') ?? Auth::user()?->getQuranSpecializationKey()) === 'tahsin' ? 'Jilid 1' : '78')
@@ -404,9 +404,9 @@ class QuranAchievementResource extends Resource
                             ->options(function (Forms\Get $get) use ($surahs) {
                                 $isTahsin = ($get('program') ?? Auth::user()?->getQuranSpecializationKey()) === 'tahsin';
                                 if ($isTahsin) {
-                                    return ['tidak_menyetor' => '- (Tidak Setor)'] + QuranAchievement::getJilidOptions();
+                                    return ['tidak_menyetor' => '- (Tidak Ada / Tidak Setor)'] + QuranAchievement::getJilidOptions();
                                 }
-                                return ['tidak_menyetor' => '- (Tidak Setor)'] + $surahs;
+                                return ['tidak_menyetor' => '- (Tidak Ada / Tidak Setor)'] + $surahs;
                             })
                             ->multiple()
                             ->searchable()
