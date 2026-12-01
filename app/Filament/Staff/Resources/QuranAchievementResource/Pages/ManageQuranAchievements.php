@@ -377,7 +377,7 @@ class ManageQuranAchievements extends ManageRecords
                     if ($savedCount > 0) {
                         Notification::make()
                             ->title('Penilaian & Setoran Santri Berhasil Disimpan!')
-                            ->body("Alhamdulillah, sebanyak {$savedCount} penilaian kualitas dan setoran santri binaan telah tersimpan dan terintegrasi otomatis.")
+                            ->body("Alhamdulillah, sebanyak {$savedCount} penilaian kualitas dan setoran santri binaan telah tersimpan serta presensi kehadiran mengajar Anda telah tercatat otomatis.")
                             ->success()
                             ->send();
                     } else {

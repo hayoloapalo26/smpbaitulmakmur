@@ -355,7 +355,15 @@ class ManageTeachingJournals extends ManageRecords
                 ->orderBy('jam_ke')
                 ->get();
 
-            $isFilled = $journalsOnDate->count() > 0;
+            $quranOnDateCount = 0;
+            if ($journalsOnDate->isEmpty() && $teacher->isQuranTeacher()) {
+                $quranOnDateCount = \App\Models\QuranAchievement::withoutGlobalScopes()
+                    ->where('teacher_id', $teacher->id)
+                    ->whereDate('tanggal', $date)
+                    ->count();
+            }
+
+            $isFilled = $journalsOnDate->count() > 0 || $quranOnDateCount > 0;
             if ($isFilled) {
                 $totalSudah++;
             } else {
@@ -373,6 +381,15 @@ class ManageTeachingJournals extends ManageRecords
             $totalHistory = TeachingJournal::where('teacher_id', $teacher->id)
                 ->readyForKepsek()
                 ->count();
+            if ($teacher->isPureQuranTeacher()) {
+                $totalHistory = max(
+                    $totalHistory,
+                    \App\Models\QuranAchievement::withoutGlobalScopes()
+                        ->where('teacher_id', $teacher->id)
+                        ->selectRaw('COUNT(DISTINCT DATE(tanggal)) as cnt')
+                        ->value('cnt') ?? 0
+                );
+            }
 
             // Teacher Attendance status on that date
             $attendance = TeacherAttendance::where('teacher_id', $teacher->id)
@@ -386,7 +403,7 @@ class ManageTeachingJournals extends ManageRecords
                 'classes' => !empty($classList) ? implode(', ', $classList) : '-',
                 'schedules_count' => $schedulesOnDate->count(),
                 'schedules' => $schedulesOnDate,
-                'journals_count' => $journalsOnDate->count(),
+                'journals_count' => $journalsOnDate->count() > 0 ? $journalsOnDate->count() : ($quranOnDateCount > 0 ? 1 : 0),
                 'journals' => $journalsOnDate,
                 'is_filled' => $isFilled,
                 'total_history' => $totalHistory,

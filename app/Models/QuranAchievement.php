@@ -99,7 +99,231 @@ class QuranAchievement extends Model
                     ]
                 );
             }
+
+            // Sinkronisasi otomatis presensi kehadiran Guru Al-Qur'an ke TeacherAttendance
+            // ketika guru menginput Penilaian & Capaian Al-Qur'an (kecuali jika hanya update verifikasi oleh pimpinan).
+            $onlyVerificationUpdate = $record->wasRecentlyCreated === false
+                && $record->wasChanged('status_verifikasi')
+                && !$record->wasChanged(['teacher_id', 'tanggal', 'surah', 'surah_murajaah', 'scale_score', 'program']);
+
+            if (!$onlyVerificationUpdate) {
+                $record->syncTeacherAttendance();
+            }
         });
+
+        static::deleted(function (QuranAchievement $record) {
+            if (empty($record->teacher_id) || empty($record->tanggal)) {
+                return;
+            }
+
+            $dateStr = \Carbon\Carbon::parse($record->tanggal)->toDateString();
+            $remainingCount = static::withoutGlobalScopes()
+                ->where('teacher_id', $record->teacher_id)
+                ->whereDate('tanggal', $dateStr)
+                ->count();
+
+            if ($remainingCount > 0) {
+                static::syncTeacherAttendanceFor(
+                    (int) $record->teacher_id,
+                    $dateStr,
+                    $record->institution_id ? (int) $record->institution_id : null,
+                    $record->program_label
+                );
+            } else {
+                TeacherAttendance::withoutGlobalScopes()
+                    ->where('teacher_id', $record->teacher_id)
+                    ->whereDate('tanggal', $dateStr)
+                    ->whereNull('teaching_journal_id')
+                    ->whereNull('teacher_leave_request_id')
+                    ->whereNull('substitute_teacher_id')
+                    ->where('keterangan', 'like', "Masuk mengajar Al-Qur'an%")
+                    ->delete();
+            }
+        });
+    }
+
+    /**
+     * Sinkronisasi presensi kehadiran Guru Al-Qur'an berdasarkan inputan Penilaian & Capaian Al-Qur'an.
+     */
+    public function syncTeacherAttendance(): void
+    {
+        if (empty($this->teacher_id) || empty($this->tanggal)) {
+            return;
+        }
+
+        static::syncTeacherAttendanceFor(
+            (int) $this->teacher_id,
+            $this->tanggal,
+            $this->institution_id ? (int) $this->institution_id : null,
+            $this->program_label
+        );
+    }
+
+    /**
+     * Catat atau perbarui presensi kehadiran Guru Al-Qur'an pada tanggal tertentu tanpa duplikasi,
+     * baik guru memiliki jadwal Al-Qur'an di tabel schedules maupun hanya penempatan santri binaan.
+     */
+    public static function syncTeacherAttendanceFor(?int $teacherId, $tanggal, ?int $institutionId = null, ?string $programLabel = null): void
+    {
+        if (empty($teacherId) || empty($tanggal)) {
+            return;
+        }
+
+        $teacher = User::withoutGlobalScopes()->with('roles')->find($teacherId);
+        if (!$teacher) {
+            return;
+        }
+
+        // Pastikan hanya guru pengajar (khususnya guru Al-Qur'an atau guru aktif) yang dicatat kehadirannya,
+        // hindari akun sistem non-guru seperti superadmin murni jika menginput uji coba kecuali memang guru Al-Qur'an.
+        if (!$teacher->isQuranTeacher() && $teacher->hasRole('superadmin') && !$teacher->isSubjectTeacher()) {
+            return;
+        }
+
+        $dateStr = \Carbon\Carbon::parse($tanggal)->toDateString();
+
+        $assessmentCount = static::withoutGlobalScopes()
+            ->where('teacher_id', $teacherId)
+            ->whereDate('tanggal', $dateStr)
+            ->count();
+
+        if ($assessmentCount === 0) {
+            return;
+        }
+
+        $instId = ($institutionId && $institutionId != 1)
+            ? $institutionId
+            : (($teacher->institution_id && $teacher->institution_id != 1)
+                ? $teacher->institution_id
+                : (Institution::getActiveInstitutionId() != 1 ? Institution::getActiveInstitutionId() : 2));
+
+        $resolvedProgram = $programLabel
+            ?: $teacher->getQuranSpecializationLabel()
+            ?: (static::withoutGlobalScopes()->where('teacher_id', $teacherId)->whereDate('tanggal', $dateStr)->latest('id')->first()?->program_label)
+            ?: 'Al-Qur\'an';
+
+        $leaveRecord = TeacherLeaveRequest::getActiveLeaveFor($teacherId, $dateStr);
+        $isDinasLuar = $leaveRecord?->isDinasLuar() ?? false;
+
+        $keteranganMasuk = "Masuk mengajar Al-Qur'an ({$resolvedProgram}) — Penilaian & Capaian Al-Qur'an ({$assessmentCount} santri)";
+        $keteranganDinas = 'Dinas Luar: ' . ($leaveRecord?->alasan ?? 'Tugas Dinas Luar') . " (Penilaian Al-Qur'an diisi: {$assessmentCount} santri)";
+
+        $hariName = Schedule::getIndonesianDayName($dateStr);
+
+        // Cek apakah guru memiliki jadwal Al-Qur'an / Jam Mengaji di tabel schedules pada hari tersebut
+        $quranSchedules = Schedule::withoutGlobalScopes()
+            ->where('teacher_id', $teacherId)
+            ->where('hari', $hariName)
+            ->where(function ($q) {
+                $q->whereIn('jam_ke', [-1, 0])
+                  ->orWhereHas('subject', function ($sq) {
+                      $sq->where('name', 'like', "%Qur'an%")
+                         ->orWhere('name', 'like', '%Quran%')
+                         ->orWhere('name', 'like', '%Tahfidz%')
+                         ->orWhere('name', 'like', '%Tahsin%')
+                         ->orWhere('name', 'like', '%Yanbu%')
+                         ->orWhere('name', 'like', '%Mengaji%');
+                  });
+            })
+            ->orderBy('jam_ke')
+            ->get();
+
+        if ($quranSchedules->isNotEmpty()) {
+            $usedGenericRow = false;
+
+            foreach ($quranSchedules as $sched) {
+                $existing = TeacherAttendance::withoutGlobalScopes()
+                    ->where('teacher_id', $teacherId)
+                    ->whereDate('tanggal', $dateStr)
+                    ->where('schedule_id', $sched->id)
+                    ->first();
+
+                if (!$existing && $sched->jam_ke !== null) {
+                    $existing = TeacherAttendance::withoutGlobalScopes()
+                        ->where('teacher_id', $teacherId)
+                        ->whereDate('tanggal', $dateStr)
+                        ->where('jam_ke', $sched->jam_ke)
+                        ->whereNull('teaching_journal_id')
+                        ->first();
+                }
+
+                // Jika belum ada record berjadwal & masih ada record harian kosong/Al-Qur'an tanpa jadwal, naikkan statusnya agar tidak dobel JP
+                if (!$existing && !$usedGenericRow) {
+                    $existing = TeacherAttendance::withoutGlobalScopes()
+                        ->where('teacher_id', $teacherId)
+                        ->whereDate('tanggal', $dateStr)
+                        ->whereNull('schedule_id')
+                        ->whereNull('teaching_journal_id')
+                        ->whereNull('teacher_leave_request_id')
+                        ->whereNull('substitute_teacher_id')
+                        ->where(function ($q) {
+                            $q->whereNull('keterangan')
+                              ->orWhere('keterangan', 'like', "Masuk mengajar Al-Qur'an%");
+                        })
+                        ->first();
+                    if ($existing) {
+                        $usedGenericRow = true;
+                    }
+                }
+
+                // Jika sudah tercatat lewat Jurnal Mengajar resmi pada slot ini, jangan ditimpa
+                if ($existing && !empty($existing->teaching_journal_id)) {
+                    continue;
+                }
+
+                $rowIsDinas = $isDinasLuar || ($existing && $existing->status === 'dinas_luar');
+                $payload = [
+                    'institution_id'           => $sched->institution_id ?: $instId,
+                    'teacher_id'               => $teacherId,
+                    'schedule_id'              => $sched->id,
+                    'classroom_id'             => $sched->classroom_id,
+                    'subject_id'               => $sched->subject_id,
+                    'jam_ke'                   => $sched->jam_ke,
+                    'tanggal'                  => $dateStr,
+                    'status'                   => $rowIsDinas ? 'dinas_luar' : 'masuk',
+                    'keterangan'               => $rowIsDinas ? $keteranganDinas : $keteranganMasuk,
+                    'teacher_leave_request_id' => $existing?->teacher_leave_request_id ?? $leaveRecord?->id,
+                ];
+
+                if ($existing) {
+                    $existing->update($payload);
+                } else {
+                    TeacherAttendance::withoutGlobalScopes()->create($payload);
+                }
+            }
+
+            return;
+        }
+
+        // Guru Al-Qur'an berbasis kelompok binaan (tanpa baris di tabel schedules): 1 sesi/hari untuk input penilaian Al-Qur'an
+        $existing = TeacherAttendance::withoutGlobalScopes()
+            ->where('teacher_id', $teacherId)
+            ->whereDate('tanggal', $dateStr)
+            ->whereNull('teaching_journal_id')
+            ->where(function ($q) {
+                $q->where('keterangan', 'like', "Masuk mengajar Al-Qur'an%")
+                  ->orWhereNull('schedule_id');
+            })
+            ->orderByRaw("CASE WHEN keterangan LIKE 'Masuk mengajar Al-Qur%' THEN 0 ELSE 1 END")
+            ->first();
+
+        $rowIsDinas = $isDinasLuar || ($existing && $existing->status === 'dinas_luar');
+
+        $payload = [
+            'institution_id'           => $instId,
+            'teacher_id'               => $teacherId,
+            'jam_ke'                   => $existing?->jam_ke ?? -1,
+            'tanggal'                  => $dateStr,
+            'status'                   => $rowIsDinas ? 'dinas_luar' : 'masuk',
+            'keterangan'               => $rowIsDinas ? $keteranganDinas : $keteranganMasuk,
+            'teacher_leave_request_id' => $existing?->teacher_leave_request_id ?? $leaveRecord?->id,
+        ];
+
+        if ($existing) {
+            $existing->update($payload);
+        } else {
+            TeacherAttendance::withoutGlobalScopes()->create($payload);
+        }
     }
 
     public function student()

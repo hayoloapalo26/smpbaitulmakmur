@@ -208,19 +208,30 @@ class SchoolNotificationService
                     ->whereDate('tanggal', $today)
                     ->exists();
 
+                // Khusus Guru Al-Qur'an: dianggap sudah melaporkan pengajaran apabila telah menginput Penilaian & Capaian Al-Qur'an
+                if (!$hasJournal && $teacher->isQuranTeacher()) {
+                    $hasJournal = \App\Models\QuranAchievement::withoutGlobalScopes()
+                        ->where('teacher_id', $teacherId)
+                        ->whereDate('tanggal', $today)
+                        ->exists();
+                }
+
                 if (!$hasJournal) {
                     $missingTeachers[$teacherId] = $teacher;
 
                     // Kirim notifikasi pengingat langsung ke guru yang bersangkutan
+                    $isPureQuran = $teacher->isPureQuranTeacher();
                     static::sendNotificationIfNotExists(
                         $teacher,
                         "missing_journal_reminder_{$teacherId}_{$today}",
-                        '⚠️ Pengingat: Jurnal Mengajar Belum Diisi',
-                        "Bpk/Ibu {$teacher->name}, Anda memiliki jadwal mengajar hari ini ({$hariName}) namun belum menginput Jurnal Mengajar. Mohon segera melengkapi.",
+                        $isPureQuran ? '⚠️ Pengingat: Penilaian Al-Qur\'an Belum Diisi' : '⚠️ Pengingat: Jurnal Mengajar Belum Diisi',
+                        $isPureQuran
+                            ? "Bpk/Ibu {$teacher->name}, Anda belum menginput Penilaian & Capaian Al-Qur'an hari ini ({$hariName}) yang menjadi bukti presensi kehadiran Anda. Mohon segera melengkapi."
+                            : "Bpk/Ibu {$teacher->name}, Anda memiliki jadwal mengajar hari ini ({$hariName}) namun belum menginput Jurnal Mengajar. Mohon segera melengkapi.",
                         'warning',
                         'heroicon-o-book-open',
-                        'Isi Jurnal Sekarang',
-                        url('/staff/teaching-journals/create')
+                        $isPureQuran ? 'Input Penilaian Al-Qur\'an' : 'Isi Jurnal Sekarang',
+                        $isPureQuran ? url('/staff/quran-achievements') : url('/staff/teaching-journals/create')
                     );
                 }
             }

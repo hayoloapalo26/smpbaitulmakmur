@@ -251,7 +251,9 @@ class TeacherAttendanceResource extends Resource
                                 default => 'gray',
                             })
                             ->formatStateUsing(fn ($state, TeacherAttendance $record) => match ($state) {
-                                'masuk', 'hadir' => $record->teaching_journal_id ? 'Masuk (Jurnal Mengajar)' : 'Masuk',
+                                'masuk', 'hadir' => $record->teaching_journal_id
+                                    ? 'Masuk (Jurnal Mengajar)'
+                                    : (str_contains((string) $record->keterangan, "Al-Qur'an") ? 'Masuk (Penilaian Qur\'an)' : 'Masuk'),
                                 'izin' => 'Izin',
                                 'sakit' => 'Sakit',
                                 'alpa' => 'Alpa',
@@ -321,8 +323,25 @@ class TeacherAttendanceResource extends Resource
                     ->label('Jam Mengajar (JP)')
                     ->badge()
                     ->color('primary')
-                    ->formatStateUsing(fn ($state) => ($state !== null && $state !== '') ? Schedule::getJamLabelWithTime($state) . ' (1 JP)' : 'Izin Harian (Dinas/Sakit)')
-                    ->description(fn ($record) => $record->jam_ke !== null ? 'Beban: 1 JP Mengajar' : 'Presensi Harian')
+                    ->formatStateUsing(function ($state, TeacherAttendance $record) {
+                        if ($state !== null && $state !== '') {
+                            return Schedule::getJamLabelWithTime($state) . ' (1 JP)';
+                        }
+                        if (in_array($record->status, ['masuk', 'hadir'])) {
+                            return str_contains((string) $record->keterangan, "Al-Qur'an")
+                                ? 'Sesi Al-Qur\'an (1 JP)'
+                                : 'Presensi Masuk Harian';
+                        }
+                        return 'Izin Harian (Dinas/Sakit)';
+                    })
+                    ->description(function (TeacherAttendance $record) {
+                        if ($record->jam_ke !== null && $record->jam_ke !== '') {
+                            return str_contains((string) $record->keterangan, "Al-Qur'an")
+                                ? 'Penilaian & Capaian Al-Qur\'an'
+                                : 'Beban: 1 JP Mengajar';
+                        }
+                        return in_array($record->status, ['masuk', 'hadir']) ? 'Presensi Hadir' : 'Presensi Harian';
+                    })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('teacher.name')
                     ->searchable()
@@ -340,7 +359,9 @@ class TeacherAttendanceResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn ($state, TeacherAttendance $record) => match ($state) {
-                        'masuk', 'hadir' => $record->teaching_journal_id ? 'Masuk (Jurnal)' : 'Masuk',
+                        'masuk', 'hadir' => $record->teaching_journal_id
+                            ? 'Masuk (Jurnal)'
+                            : (str_contains((string) $record->keterangan, "Al-Qur'an") ? 'Masuk (Penilaian Qur\'an)' : 'Masuk'),
                         'izin' => 'Izin',
                         'sakit' => 'Sakit',
                         'alpa' => 'Alpa',
