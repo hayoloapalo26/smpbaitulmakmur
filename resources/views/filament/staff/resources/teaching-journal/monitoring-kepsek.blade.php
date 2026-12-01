@@ -221,6 +221,16 @@
                                                     {{ $row['journals_count'] }} jam pelajaran terisi
                                                 </span>
                                             </div>
+                                        @elseif(($row['attendance_status'] ?? null) === 'alpa')
+                                            <div class="inline-flex flex-col items-center">
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-bold border border-rose-300 dark:border-rose-700 text-xs shadow-sm">
+                                                    <x-heroicon-m-x-circle class="w-4 h-4 text-rose-600" />
+                                                    Alpa (Tanpa Jurnal)
+                                                </span>
+                                                <span class="text-[10px] text-rose-600 font-medium mt-0.5">
+                                                    Kehadiran tercatat Alpa
+                                                </span>
+                                            </div>
                                         @else
                                             <div class="inline-flex flex-col items-center">
                                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-700 text-xs">

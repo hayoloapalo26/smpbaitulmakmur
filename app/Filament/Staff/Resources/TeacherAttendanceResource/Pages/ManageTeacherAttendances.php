@@ -14,6 +14,14 @@ class ManageTeacherAttendances extends ManageRecords
 {
     protected static string $resource = TeacherAttendanceResource::class;
 
+    public function mount(): void
+    {
+        parent::mount();
+
+        $instId = \App\Models\Institution::getActiveInstitutionId();
+        \App\Services\TeacherMissingJournalAttendanceService::syncIfNeeded($instId);
+    }
+
     protected function getHeaderWidgets(): array
     {
         return [
@@ -101,11 +109,56 @@ class ManageTeacherAttendances extends ManageRecords
                     $action->halt();
                 })
                 ->modalCancelActionLabel('Tutup'),
+
+            Actions\Action::make('sync_alpha_jurnal')
+                ->label('🔄 Cek & Sinkronkan Alpha Jurnal')
+                ->icon('heroicon-m-arrow-path')
+                ->color('danger')
+                ->visible(fn () => Auth::user()?->hasAnyRole(['waka_kurikulum', 'kepala_sekolah', 'tata_usaha', 'superadmin']) ?? false)
+                ->modalHeading('Sinkronisasi Presensi Alpha dari Jurnal Mengajar')
+                ->modalDescription('Mencatat status Alpa otomatis untuk jadwal guru yang tidak memiliki inputan Jurnal Mengajar (atau Penilaian Al-Qur\'an bagi guru Qur\'an) dan tidak sedang izin/sakit/dinas luar.')
+                ->form([
+                    \Filament\Forms\Components\DatePicker::make('tanggal')
+                        ->label('Tanggal Pengecekan')
+                        ->default(\Carbon\Carbon::now('Asia/Jakarta')->toDateString())
+                        ->maxDate(\Carbon\Carbon::now('Asia/Jakarta')->toDateString())
+                        ->required(),
+                    \Filament\Forms\Components\Toggle::make('sync_14_days')
+                        ->label('Sekaligus sinkronkan 14 hari terakhir (hari KBM aktif)')
+                        ->default(false),
+                ])
+                ->action(function (array $data) {
+                    $instId = \App\Models\Institution::getActiveInstitutionId();
+                    $tanggal = \Carbon\Carbon::parse($data['tanggal'], 'Asia/Jakarta')->toDateString();
+
+                    if (!empty($data['sync_14_days'])) {
+                        $count = \App\Services\TeacherMissingJournalAttendanceService::syncRecentRange($instId, 14, true, true);
+                    } else {
+                        $res = \App\Services\TeacherMissingJournalAttendanceService::syncDate($tanggal, $instId, true);
+                        $count = $res['synced'] ?? 0;
+                    }
+
+                    \Filament\Notifications\Notification::make()
+                        ->title('Sinkronisasi Alpha Jurnal Selesai')
+                        ->body($count > 0
+                            ? "Sebanyak {$count} sesi jadwal guru tanpa Jurnal Mengajar berhasil ditandai Alpa."
+                            : 'Tidak ada jadwal baru tanpa jurnal yang perlu ditandai Alpa.')
+                        ->color($count > 0 ? 'warning' : 'success')
+                        ->send();
+
+                    $this->resetTable();
+                }),
         ];
     }
 
     public function getTabs(): array
     {
+        $instId = \App\Models\Institution::getActiveInstitutionId();
+        $alpaCount = \App\Models\TeacherAttendance::withoutGlobalScopes()
+            ->where('institution_id', $instId)
+            ->where('status', 'alpa')
+            ->count();
+
         return [
             'semua' => Tab::make('Semua Presensi & Izin')
                 ->icon('heroicon-m-list-bullet'),
@@ -114,9 +167,15 @@ class ManageTeacherAttendances extends ManageRecords
                 ->icon('heroicon-m-check-circle')
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', ['masuk', 'hadir'])),
 
+            'alpa' => Tab::make('Alpa (Tanpa Jurnal)')
+                ->icon('heroicon-m-x-circle')
+                ->badge($alpaCount > 0 ? (string) $alpaCount : null)
+                ->badgeColor('danger')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'alpa')),
+
             'izin_sakit' => Tab::make('Izin & Sakit')
                 ->icon('heroicon-m-calendar-days')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', ['izin', 'sakit', 'alpa', 'dinas_luar'])),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', ['izin', 'sakit', 'dinas_luar'])),
 
             'ada_pengganti' => Tab::make('Ada Guru Pengganti')
                 ->icon('heroicon-m-user-plus')

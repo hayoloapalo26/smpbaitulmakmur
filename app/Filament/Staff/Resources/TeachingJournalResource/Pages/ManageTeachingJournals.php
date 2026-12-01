@@ -309,6 +309,9 @@ class ManageTeachingJournals extends ManageRecords
         $date = $this->selectedDate ?: now()->toDateString();
         $dayName = Schedule::getIndonesianDayName($date);
 
+        $instId = \App\Models\Institution::getActiveInstitutionId();
+        \App\Services\TeacherMissingJournalAttendanceService::syncIfNeeded($instId);
+
         $teacherRoleNames = array_merge(['guru_mapel', 'guru_kelas', 'wali_kelas'], User::QURAN_TEACHER_ROLES);
         $teachers = User::whereHas('roles', fn ($q) => $q->whereIn('name', $teacherRoleNames))
             ->when($this->search, function ($q) {
@@ -392,10 +395,16 @@ class ManageTeachingJournals extends ManageRecords
             }
 
             // Teacher Attendance status on that date
-            $attendance = TeacherAttendance::where('teacher_id', $teacher->id)
+            $attendancesOnDate = TeacherAttendance::where('teacher_id', $teacher->id)
                 ->whereDate('tanggal', $date)
-                ->first();
+                ->get();
+            $hasAlpaOnDate = $attendancesOnDate->where('status', 'alpa')->isNotEmpty();
+            $attendance = $attendancesOnDate->whereIn('status', ['masuk', 'hadir', 'dinas_luar'])->first() ?? $attendancesOnDate->first();
             $leaveOnDate = \App\Models\TeacherLeaveRequest::getActiveLeaveFor($teacher->id, $date);
+
+            $resolvedAttendanceStatus = $hasAlpaOnDate && !$isFilled
+                ? 'alpa'
+                : ($attendance?->status ?? ($isFilled ? 'hadir' : ($leaveOnDate ? ($leaveOnDate->isDinasLuar() ? 'dinas_luar' : 'izin') : 'belum_absen')));
 
             $rows[] = [
                 'teacher' => $teacher,
@@ -408,7 +417,7 @@ class ManageTeachingJournals extends ManageRecords
                 'is_filled' => $isFilled,
                 'total_history' => $totalHistory,
                 'leave_info' => $leaveOnDate,
-                'attendance_status' => $attendance?->status ?? ($isFilled ? 'hadir' : ($leaveOnDate ? ($leaveOnDate->isDinasLuar() ? 'dinas_luar' : 'izin') : 'belum_absen')),
+                'attendance_status' => $resolvedAttendanceStatus,
             ];
         }
 

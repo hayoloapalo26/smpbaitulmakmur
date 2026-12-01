@@ -202,12 +202,16 @@ class TeachingJournal extends Model
             $leaveRecord = \App\Models\TeacherLeaveRequest::getActiveLeaveFor($journal->teacher_id, $journal->tanggal, $journal->jam_ke);
             $isDinasLuar = $leaveRecord?->isDinasLuar() || ($existing && $existing->status === 'dinas_luar');
 
+            $preservedKeterangan = ($existing && $existing->status !== 'alpa' && !str_starts_with((string) $existing->keterangan, 'Alpha otomatis'))
+                ? $existing->keterangan
+                : null;
+
             $statusToSet = $isDinasLuar ? 'dinas_luar' : 'masuk';
             $keteranganToSet = $isDinasLuar
-                ? 'Dinas Luar: ' . ($leaveRecord?->alasan ?? ($existing?->keterangan ?? 'Tugas Dinas Luar')) . ' (Jurnal mengajar telah diisi guru bersangkutan)'
+                ? 'Dinas Luar: ' . ($leaveRecord?->alasan ?? ($preservedKeterangan ?? 'Tugas Dinas Luar')) . ' (Jurnal mengajar telah diisi guru bersangkutan)'
                 : ($journal->is_kegiatan_lain && !empty($journal->nama_kegiatan_lain)
                     ? 'Masuk mengajar (Pendampingan Kegiatan Siswa: ' . $journal->nama_kegiatan_lain . ')'
-                    : ($leaveAttendance ? 'Masuk mengajar sebagai Guru Pengganti (Inval)' : ($existing?->keterangan ?? 'Masuk mengajar sesuai Jurnal Mengajar')));
+                    : ($leaveAttendance ? 'Masuk mengajar sebagai Guru Pengganti (Inval)' : ($preservedKeterangan ?? ('Masuk mengajar sesuai Jurnal Mengajar' . ($journal->is_late ? ' (Susulan / Terlambat)' : '')))));
 
             $payload = [
                 'institution_id' => $journal->schedule?->institution_id ?? $journal->classroom?->institution_id ?? $journal->teacher?->institution_id,
@@ -248,6 +252,17 @@ class TeachingJournal extends Model
                 ->where('description', 'like', "[Jurnal #{$journal->id}]%")
                 ->get()
                 ->each(fn ($log) => $log->delete());
+
+            if (!empty($journal->tanggal) && !empty($journal->schedule_id)) {
+                $journalDate = \Carbon\Carbon::parse($journal->tanggal)->toDateString();
+                if ($journalDate < \Carbon\Carbon::now('Asia/Jakarta')->toDateString()) {
+                    \App\Services\TeacherMissingJournalAttendanceService::syncDate(
+                        $journalDate,
+                        $journal->institution_id ? (int) $journal->institution_id : null,
+                        true
+                    );
+                }
+            }
         });
     }
 

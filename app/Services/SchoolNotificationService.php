@@ -160,6 +160,9 @@ class SchoolNotificationService
         }
         Cache::put($cacheKey, true, now()->addMinutes(5));
 
+        // Sinkronisasi otomatis jadwal mengajar yang tidak memiliki Jurnal Mengajar (menjadi Alpha setelah batas waktu)
+        \App\Services\TeacherMissingJournalAttendanceService::syncIfNeeded($instId);
+
         $ksUsers = static::getKsUsers($instId);
         $wakakurUsers = static::getWakaKurikulumUsers($instId);
 
