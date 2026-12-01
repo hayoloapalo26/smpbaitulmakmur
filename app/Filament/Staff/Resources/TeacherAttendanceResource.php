@@ -21,9 +21,18 @@ class TeacherAttendanceResource extends Resource
 {
     public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()?->hasAnyRole([
+        $user = auth()->user();
+        if (!$user) {
+            return false;
+        }
+
+        if ($user->isPureQuranTeacher()) {
+            return true;
+        }
+
+        return $user->hasAnyRole([
             'tata_usaha', 'waka_kurikulum', 'kepala_sekolah', 'superadmin',
-        ]) ?? false;
+        ]);
     }
 
     public static function canAccess(): bool
@@ -58,6 +67,10 @@ class TeacherAttendanceResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
+        if (auth()->user()?->isPureQuranTeacher()) {
+            return 'Fitur Guru Al-Qur\'an';
+        }
+
         if (auth()->user()?->hasRole('kepala_sekolah')) {
             return 'Manajemen Sekolah';
         }
@@ -69,8 +82,21 @@ class TeacherAttendanceResource extends Resource
         return 'Akademik & Kurikulum';
     }
 
+    public static function getNavigationLabel(): string
+    {
+        if (auth()->user()?->isPureQuranTeacher()) {
+            return 'Riwayat Presensi Mengajar';
+        }
+
+        return 'Rekap Presensi & Izin Guru';
+    }
+
     public static function getNavigationSort(): ?int
     {
+        if (auth()->user()?->isPureQuranTeacher()) {
+            return 2;
+        }
+
         if (auth()->user()?->hasRole('kepala_sekolah')) {
             return 10;
         }

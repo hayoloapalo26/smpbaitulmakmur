@@ -158,60 +158,85 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     }
 
     /**
+     * Cek apakah nama mata pelajaran / jabatan termasuk rumpun Al-Qur'an murni.
+     */
+    public static function isQuranSubjectName(?string $name): bool
+    {
+        if (empty($name)) {
+            return false;
+        }
+
+        $lower = strtolower($name);
+
+        return str_contains($lower, 'qur')
+            || str_contains($lower, 'tahfidz')
+            || str_contains($lower, 'tahsin')
+            || str_contains($lower, 'yanbu')
+            || str_contains($lower, 'mengaji')
+            || str_contains($lower, 'tilawati')
+            || str_contains($lower, 'qiroati')
+            || str_contains($lower, 'btq')
+            || str_contains($lower, 'bta');
+    }
+
+    /**
      * Menentukan apakah user merupakan guru pengampu mata pelajaran (akademik).
      * Termasuk guru dengan role guru_mapel, guru_kelas, guru_pai, guru, pendidik,
      * wali_kelas, waka_kurikulum, kepala_sekolah, superadmin,
-     * maupun guru yang memiliki penugasan mata pelajaran di
+     * maupun guru yang memiliki penugasan mata pelajaran non-Al-Qur'an di
      * teacher_subject_classes atau schedules.
      */
     public function isSubjectTeacher(): bool
     {
         // 1. Cek role pengampu mapel akademik / pengelola kurikulum
-        if ($this->hasAnyRole([
+        $academicRoles = [
             'guru_mapel',
             'guru_kelas',
             'guru_pai',
-            'guru',
-            'pendidik',
             'wali_kelas',
             'waka_kurikulum',
             'kepala_sekolah',
             'superadmin',
-        ])) {
+        ];
+        if (!$this->isQuranTeacher()) {
+            $academicRoles[] = 'guru';
+            $academicRoles[] = 'pendidik';
+        }
+        if ($this->hasAnyRole($academicRoles)) {
             return true;
         }
 
-        // 2. Cek apakah memiliki penugasan mata pelajaran pada TeacherSubjectClass
+        // 2. Cek apakah memiliki penugasan mata pelajaran umum (non-Al-Qur'an) pada TeacherSubjectClass
         try {
-            if ($this->teacherSubjectClasses()->withoutGlobalScopes()->exists()) {
-                return true;
+            $tscs = $this->teacherSubjectClasses()->withoutGlobalScopes()->with('subject')->get();
+            foreach ($tscs as $tsc) {
+                if (!self::isQuranSubjectName($tsc->subject?->name)) {
+                    return true;
+                }
             }
         } catch (\Throwable $e) {
             // Abaikan jika tabel atau relasi belum siap
         }
 
-        // 3. Cek apakah memiliki jadwal pelajaran pada Schedule
+        // 3. Cek apakah memiliki jadwal pelajaran umum (bukan Jam Mengaji -1/0 & bukan mapel Al-Qur'an) pada Schedule
         try {
-            if ($this->schedules()->withoutGlobalScopes()->exists()) {
-                return true;
+            $schedules = $this->schedules()->withoutGlobalScopes()->with('subject')->get();
+            foreach ($schedules as $sched) {
+                $isJamMengaji = in_array((int) $sched->jam_ke, [-1, 0], true);
+                if (!$isJamMengaji && !self::isQuranSubjectName($sched->subject?->name)) {
+                    return true;
+                }
             }
         } catch (\Throwable $e) {
             // Abaikan jika tabel atau relasi belum siap
         }
 
-        // 4. Cek daftar ID mata pelajaran yang diampu
-        try {
-            if (!empty($this->getTeachedSubjectIds())) {
+        // 4. Cek jabatan hanya untuk non-Guru Al-Qur'an (agar Guru Al-Qur'an berjabatan "Guru"/"Guru Mengaji" tidak dianggap guru mapel)
+        if (!$this->isQuranTeacher()) {
+            $jabatan = strtolower($this->jabatan ?? '');
+            if (str_contains($jabatan, 'guru') && !self::isQuranSubjectName($jabatan)) {
                 return true;
             }
-        } catch (\Throwable $e) {
-            // Abaikan
-        }
-
-        // 5. Cek jabatan jika mengandung kata 'guru' atau pengampu mapel selain rumpun Al-Qur'an (tahfidz, yanbua, tahsin) murni
-        $jabatan = strtolower($this->jabatan ?? '');
-        if (str_contains($jabatan, 'guru') && !str_contains($jabatan, 'tahfidz') && !str_contains($jabatan, 'yanbua') && !str_contains($jabatan, 'tahsin') && !str_contains($jabatan, 'qur')) {
-            return true;
         }
 
         return false;

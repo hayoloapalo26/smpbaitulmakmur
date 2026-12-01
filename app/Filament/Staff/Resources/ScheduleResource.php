@@ -19,7 +19,17 @@ class ScheduleResource extends Resource
 {
     public static function shouldRegisterNavigation(): bool
     {
-        return true;
+        $user = auth()->user();
+        if (!$user) {
+            return false;
+        }
+
+        // Guru Al-Qur'an murni hanya melihat Jadwal Pelajaran jika memang memiliki jadwal Mengaji di tabel schedules
+        if ($user->isPureQuranTeacher()) {
+            return $user->schedules()->withoutGlobalScopes()->exists();
+        }
+
+        return static::canAccess();
     }
 
     public static function canAccess(): bool

@@ -23,10 +23,27 @@ use Carbon\Carbon;
 
 class TeachingJournalResource extends Resource
 {
+    public static function shouldRegisterNavigation(): bool
+    {
+        $user = auth()->user();
+        if (!$user || $user->isPureQuranTeacher()) {
+            return false;
+        }
+
+        return static::canAccess();
+    }
+
     public static function canAccess(): bool
     {
         $user = auth()->user();
-        if (!$user) return false;
+        if (!$user) {
+            return false;
+        }
+
+        // Guru Al-Qur'an murni (tidak mengampu mata pelajaran umum) dinonaktifkan dari Jurnal Mengajar
+        if ($user->isPureQuranTeacher()) {
+            return false;
+        }
 
         $allowedRoles = array_merge([
             'guru_kelas', 'guru_mapel', 'koordinator_madin', 'wali_kelas',

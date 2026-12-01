@@ -110,8 +110,8 @@
                 <span class="text-[10px] tracking-tight mt-0.5 truncate">Jadwal</span>
             </a>
 
-        @elseif(method_exists($user, 'isQuranTeacher') ? $user->isQuranTeacher() : $user->hasRole('guru_alquran'))
-            {{-- ====== MODE KHUSUS GURU AL-QUR'AN (YANBU'A, TAHSIN, TAHFIDZ DASAR & LANJUTAN) ====== --}}
+        @elseif(method_exists($user, 'isPureQuranTeacher') ? $user->isPureQuranTeacher() : $user->hasRole('guru_alquran'))
+            {{-- ====== MODE KHUSUS GURU AL-QUR'AN MURNI (TANPA JURNAL MENGAJAR MAPEL) ====== --}}
             {{-- 1. Dasbor Guru Al-Qur'an --}}
             <a href="{{ \Illuminate\Support\Facades\Route::has('filament.staff.pages.dashboard') ? route('filament.staff.pages.dashboard') : url('/staff') }}" 
                class="flex flex-col items-center justify-center flex-1 py-1 px-1 transition-all group active:scale-90 {{ $currentRoute === 'filament.staff.pages.dashboard' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-gray-500 dark:text-gray-400' }}">
@@ -131,7 +131,7 @@
             </a>
 
             {{-- 3. Center Elevated: Setoran Quran --}}
-            <a href="{{ \Illuminate\Support\Facades\Route::has('filament.staff.resources.quran-achievements.index') ? route('filament.staff.resources.quran-achievements.index') : url('/staff/quran-achievements') }}" 
+            <a href="{{ \Illuminate\Support\Facades\Route::has('filament.staff.resources.quran-achievements.index') ? route('filament.staff.resources.quran-achievements.index', ['open_batch' => 1]) : url('/staff/quran-achievements?open_batch=1') }}" 
                class="flex flex-col items-center justify-center -mt-5 relative z-10 group active:scale-90 transition-transform">
                 <div class="w-13 h-13 rounded-full flex items-center justify-center shadow-lg bg-gradient-to-tr from-emerald-600 to-teal-500 text-white ring-4 ring-white dark:ring-gray-900 shadow-emerald-500/30">
                     <x-filament::icon icon="heroicon-o-pencil-square" class="w-7 h-7" />
@@ -139,13 +139,13 @@
                 <span class="text-[10px] font-bold tracking-tight mt-1 text-gray-800 dark:text-gray-200 truncate">Setoran</span>
             </a>
 
-            {{-- 4. Skor Mutu / Tahsin --}}
-            <a href="{{ \Illuminate\Support\Facades\Route::has('filament.staff.resources.reading-quality-scores.index') ? route('filament.staff.resources.reading-quality-scores.index') : url('/staff/reading-quality-scores') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 px-1 transition-all group active:scale-90 {{ str_contains($currentRoute, 'reading-quality-scores') ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-gray-500 dark:text-gray-400' }}">
-                <div class="p-1 rounded-xl transition-all {{ str_contains($currentRoute, 'reading-quality-scores') ? 'bg-emerald-50 dark:bg-emerald-950/60' : '' }}">
-                    <x-filament::icon icon="heroicon-o-star" class="w-5 h-5 {{ str_contains($currentRoute, 'reading-quality-scores') ? 'text-emerald-600' : '' }}" />
+            {{-- 4. Riwayat Presensi Mengajar --}}
+            <a href="{{ \Illuminate\Support\Facades\Route::has('filament.staff.resources.teacher-attendances.index') ? route('filament.staff.resources.teacher-attendances.index') : url('/staff/teacher-attendances') }}" 
+               class="flex flex-col items-center justify-center flex-1 py-1 px-1 transition-all group active:scale-90 {{ str_contains($currentRoute, 'teacher-attendances') ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-gray-500 dark:text-gray-400' }}">
+                <div class="p-1 rounded-xl transition-all {{ str_contains($currentRoute, 'teacher-attendances') ? 'bg-emerald-50 dark:bg-emerald-950/60' : '' }}">
+                    <x-filament::icon icon="heroicon-o-check-circle" class="w-5 h-5 {{ str_contains($currentRoute, 'teacher-attendances') ? 'text-emerald-600' : '' }}" />
                 </div>
-                <span class="text-[10px] tracking-tight mt-0.5 truncate">Mutu Baca</span>
+                <span class="text-[10px] tracking-tight mt-0.5 truncate">Presensi</span>
             </a>
 
             {{-- 5. Ranking Tahfidz --}}
