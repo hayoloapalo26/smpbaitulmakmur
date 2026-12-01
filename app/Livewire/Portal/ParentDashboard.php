@@ -261,17 +261,17 @@ class ParentDashboard extends Component
 
         if ($prayer) return $prayer;
 
-        // Fallback jika tercatat via DailyAttendance tipe_absen = sholat_dhuhur
+        // Fallback jika tercatat via DailyAttendance tipe_absen = sholat_dhuhur / keputrian
         $daily = DailyAttendance::withoutGlobalScopes()
             ->where('student_id', $this->selectedStudentId)
-            ->where('tipe_absen', 'sholat_dhuhur')
+            ->whereIn('tipe_absen', ['sholat_dhuhur', 'keputrian'])
             ->whereDate('tanggal', $targetDate)
             ->first();
 
         if ($daily) {
             return (object) [
                 'status' => $daily->status,
-                'is_khusyu' => in_array($daily->status, ['hadir', 'masuk']),
+                'is_khusyu' => in_array($daily->status, ['hadir', 'masuk']) && !$daily->is_late,
                 'keterangan' => $daily->keterangan ?: ($daily->is_late ? 'Masbuk / Terlambat' : 'Tepat Waktu'),
                 'teacher' => null,
             ];
@@ -304,7 +304,7 @@ class ParentDashboard extends Component
         if ($daily) {
             return (object) [
                 'status' => $daily->status,
-                'is_khusyu' => in_array($daily->status, ['hadir', 'masuk']),
+                'is_khusyu' => in_array($daily->status, ['hadir', 'masuk']) && !$daily->is_late,
                 'keterangan' => $daily->keterangan ?: ($daily->is_late ? 'Masbuk / Terlambat' : 'Tepat Waktu'),
                 'teacher' => null,
             ];
