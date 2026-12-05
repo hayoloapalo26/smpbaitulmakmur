@@ -106,7 +106,7 @@ class PresensiIzinSiswaResource extends Resource
             ->with([
                 'classroom',
                 'dailyAttendances' => function ($q) {
-                    $q->withoutGlobalScopes();
+                    $q->withoutGlobalScopes()->with('teacher');
                 },
             ]);
 
@@ -274,24 +274,7 @@ class PresensiIzinSiswaResource extends Resource
 
                         // 1. Jika Siswa Sakit, Izin, atau Alpha khusus kedatangan pagi
                         if ($att && in_array($att->status, ['sakit', 'izin', 'alpa'])) {
-                            $statusLabel = match ($att->status) {
-                                'sakit' => '🤒 Sakit',
-                                'izin'  => '📋 Izin',
-                                default => '❌ Alpha',
-                            };
-                            $badgeColor = match ($att->status) {
-                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-                                'izin'  => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
-                                default => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
-                            };
-                            $ket = $att->keterangan;
-                            $out = '<div class="flex flex-col gap-0.5">';
-                            $out .= '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ' . $badgeColor . '">' . $statusLabel . '</span>';
-                            if (!empty($ket)) {
-                                $out .= '<span class="text-[11px] text-slate-500 dark:text-slate-400 italic max-w-[170px] truncate" title="' . e($ket) . '">' . e($ket) . '</span>';
-                            }
-                            $out .= '</div>';
-                            return $out;
+                            return static::formatExcusedBadge($att->status, $att->keterangan, $att->teacher?->name);
                         }
 
                         // 2. Jika Hadir Scan / Input Manual di Pagi Hari
@@ -306,7 +289,9 @@ class PresensiIzinSiswaResource extends Resource
                             $badgePulangSiang = '';
                             if ($attSiang && in_array($attSiang->status, ['sakit', 'izin'])) {
                                 $pulangLabel = $attSiang->status === 'sakit' ? 'Pulang Sakit' : 'Pulang Izin';
-                                $badgePulangSiang = '<span class="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 px-1.5 py-0.5 rounded font-bold border border-amber-300 dark:border-amber-700" title="' . e($attSiang->keterangan ?? '') . '">🚪 ' . $pulangLabel . '</span>';
+                                $pulangTeacher = $attSiang->teacher?->name;
+                                $pulangText = $pulangTeacher ? "{$pulangLabel} (Oleh: {$pulangTeacher})" : $pulangLabel;
+                                $badgePulangSiang = '<span class="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 px-1.5 py-0.5 rounded font-bold border border-amber-300 dark:border-amber-700" title="' . e($attSiang->keterangan ?? '') . '">🚪 ' . e($pulangText) . '</span>';
                             }
 
                             if ($isLate) {
@@ -336,24 +321,7 @@ class PresensiIzinSiswaResource extends Resource
                         // 3. Jika tidak ada record 'masuk', tapi ada status izin seharian
                         $excused = $record->getGeneralExcusedOnDate($tanggal);
                         if ($excused) {
-                            $statusLabel = match ($excused->status) {
-                                'sakit' => '🤒 Sakit',
-                                'izin'  => '📋 Izin',
-                                default => '❌ Alpha',
-                            };
-                            $badgeColor = match ($excused->status) {
-                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-                                'izin'  => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
-                                default => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
-                            };
-                            $ket = $excused->keterangan;
-                            $out = '<div class="flex flex-col gap-0.5">';
-                            $out .= '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ' . $badgeColor . '">' . $statusLabel . '</span>';
-                            if (!empty($ket)) {
-                                $out .= '<span class="text-[11px] text-slate-500 dark:text-slate-400 italic max-w-[170px] truncate" title="' . e($ket) . '">' . e($ket) . '</span>';
-                            }
-                            $out .= '</div>';
-                            return $out;
+                            return static::formatExcusedBadge($excused->status, $excused->keterangan, $excused->teacher?->name);
                         }
 
                         // 4. Belum Scan Kedatangan
@@ -429,24 +397,9 @@ class PresensiIzinSiswaResource extends Resource
                         // 2. Siswa Sakit / Izin / Alpha
                         $statusIzin = ($att && in_array($att->status, ['sakit', 'izin', 'alpa'])) ? $att->status : ($excused ? $excused->status : null);
                         if ($statusIzin) {
-                            $statusLabel = match ($statusIzin) {
-                                'sakit' => '🤒 Sakit',
-                                'izin'  => '📋 Izin',
-                                default => '❌ Alpha',
-                            };
-                            $badgeColor = match ($statusIzin) {
-                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-                                'izin'  => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
-                                default => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
-                            };
                             $ket = ($att && $att->keterangan) ? $att->keterangan : ($excused ? $excused->keterangan : null);
-                            $out = '<div class="flex flex-col gap-0.5">';
-                            $out .= '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ' . $badgeColor . '">' . $statusLabel . '</span>';
-                            if (!empty($ket)) {
-                                $out .= '<span class="text-[11px] text-slate-500 dark:text-slate-400 italic max-w-[170px] truncate" title="' . e($ket) . '">' . e($ket) . '</span>';
-                            }
-                            $out .= '</div>';
-                            return $out;
+                            $teacherName = ($att && $att->teacher?->name) ? $att->teacher->name : $excused?->teacher?->name;
+                            return static::formatExcusedBadge($statusIzin, $ket, $teacherName);
                         }
 
                         // 3. Hadir Scan
@@ -543,24 +496,9 @@ class PresensiIzinSiswaResource extends Resource
                         // 2. Siswa Sakit / Izin / Alpha
                         $statusIzin = ($att && in_array($att->status, ['sakit', 'izin', 'alpa'])) ? $att->status : ($excused ? $excused->status : null);
                         if ($statusIzin) {
-                            $statusLabel = match ($statusIzin) {
-                                'sakit' => '🤒 Sakit',
-                                'izin'  => '📋 Izin',
-                                default => '❌ Alpha',
-                            };
-                            $badgeColor = match ($statusIzin) {
-                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-                                'izin'  => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
-                                default => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
-                            };
                             $ket = ($att && $att->keterangan) ? $att->keterangan : ($excused ? $excused->keterangan : null);
-                            $out = '<div class="flex flex-col gap-0.5">';
-                            $out .= '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ' . $badgeColor . '">' . $statusLabel . '</span>';
-                            if (!empty($ket)) {
-                                $out .= '<span class="text-[11px] text-slate-500 dark:text-slate-400 italic max-w-[170px] truncate" title="' . e($ket) . '">' . e($ket) . '</span>';
-                            }
-                            $out .= '</div>';
-                            return $out;
+                            $teacherName = ($att && $att->teacher?->name) ? $att->teacher->name : $excused?->teacher?->name;
+                            return static::formatExcusedBadge($statusIzin, $ket, $teacherName);
                         }
 
                         // 3. Hadir Scan
@@ -672,6 +610,15 @@ class PresensiIzinSiswaResource extends Resource
                         str_contains($state, 'Izin') => 'info',
                         str_contains($state, 'Alpa') || str_contains($state, 'Alpha') => 'danger',
                         default => 'gray',
+                    })
+                    ->description(function (Student $record, $livewire): ?string {
+                        if (static::getActiveMode($livewire) !== 'harian') {
+                            return null;
+                        }
+                        $tanggal = static::getActiveDate($livewire);
+                        $excused = $record->getGeneralExcusedOnDate($tanggal);
+                        $teacherName = $excused?->teacher?->name;
+                        return $teacherName ? "Dicatat oleh: {$teacherName}" : null;
                     }),
             ])
             ->filters([
@@ -1672,5 +1619,34 @@ class PresensiIzinSiswaResource extends Resource
         return [
             'index' => Pages\ManagePresensiIzinSiswa::route('/'),
         ];
+    }
+
+    /**
+     * Render badge status izin/sakit/alpha beserta alasan dan nama guru pencatatnya.
+     */
+    public static function formatExcusedBadge(string $status, ?string $keterangan = null, ?string $teacherName = null): string
+    {
+        $statusLabel = match ($status) {
+            'sakit' => '🤒 Sakit',
+            'izin'  => '📋 Izin',
+            default => '❌ Alpha',
+        };
+        $badgeColor = match ($status) {
+            'sakit' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+            'izin'  => 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
+            default => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+        };
+
+        $out = '<div class="flex flex-col gap-0.5">';
+        $out .= '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ' . $badgeColor . '">' . $statusLabel . '</span>';
+        if (!empty($keterangan)) {
+            $out .= '<span class="text-[11px] text-slate-500 dark:text-slate-400 italic max-w-[170px] truncate" title="' . e($keterangan) . '">' . e($keterangan) . '</span>';
+        }
+        if (!empty($teacherName)) {
+            $out .= '<span class="text-[10px] font-semibold text-sky-700 dark:text-sky-300 max-w-[170px] truncate" title="Dicatat oleh: ' . e($teacherName) . '">👤 Oleh: ' . e($teacherName) . '</span>';
+        }
+        $out .= '</div>';
+
+        return $out;
     }
 }
