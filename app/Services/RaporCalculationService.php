@@ -11,6 +11,7 @@ use App\Models\Grade;
 use App\Models\RaporGrade;
 use App\Models\Student;
 use App\Models\Subject;
+use App\Models\TujuanPembelajaran;
 use Illuminate\Support\Collection;
 
 class RaporCalculationService
@@ -125,11 +126,30 @@ class RaporCalculationService
     /**
      * Generate Deskripsi Otomatis Capaian Kompetensi Mata Pelajaran.
      */
-    public static function generateDeskripsi(string $aspek, string $predikat, string $subjectName): string
+    public static function generateDeskripsi(string $aspek, string $predikat, string $subjectName, array $tpDescriptions = []): string
     {
         $mapel = trim($subjectName);
+        $cleanTps = array_values(array_unique(array_filter(array_map(function ($desc) {
+            $text = trim((string) $desc);
+            return rtrim($text, ". \t\n\r\0\x0B");
+        }, $tpDescriptions))));
+
+        $tpClause = '';
+        if (!empty($cleanTps)) {
+            $selected = array_slice($cleanTps, 0, 3);
+            $tpClause = implode('; ', $selected);
+        }
 
         if ($aspek === 'pengetahuan') {
+            if ($tpClause !== '') {
+                return match ($predikat) {
+                    'A', 'A-' => "Peserta didik sangat memahami materi dan kompetensi pembelajaran {$mapel}, khususnya pada capaian: {$tpClause}.",
+                    'B+', 'B' => "Peserta didik memahami materi dan kompetensi pembelajaran {$mapel} dengan baik, khususnya pada capaian: {$tpClause}.",
+                    'B-'      => "Peserta didik cukup memahami materi dan kompetensi pembelajaran {$mapel}, termasuk pada capaian: {$tpClause}.",
+                    default   => "Peserta didik belum memahami materi pembelajaran {$mapel} khususnya pada capaian: {$tpClause}, dan perlu pembinaan lebih lanjut.",
+                };
+            }
+
             return match ($predikat) {
                 'A', 'A-' => "Peserta didik sangat memahami materi dan kompetensi pembelajaran {$mapel}.",
                 'B+', 'B' => "Peserta didik memahami materi dan kompetensi pembelajaran {$mapel} dengan baik.",
@@ -139,6 +159,15 @@ class RaporCalculationService
         }
 
         if ($aspek === 'keterampilan') {
+            if ($tpClause !== '') {
+                return match ($predikat) {
+                    'A', 'A-' => "Peserta didik sangat mampu mempraktikkan dan menyajikan tugas serta proyek {$mapel}, khususnya pada capaian: {$tpClause}.",
+                    'B+', 'B' => "Peserta didik mampu mempraktikkan dan menyajikan tugas serta proyek {$mapel} dengan baik, khususnya pada capaian: {$tpClause}.",
+                    'B-'      => "Peserta didik cukup mampu mempraktikkan dan menyajikan tugas {$mapel}, termasuk pada capaian: {$tpClause}.",
+                    default   => "Peserta didik belum mampu mempraktikkan dan menyajikan tugas {$mapel} secara mandiri khususnya pada capaian: {$tpClause}.",
+                };
+            }
+
             return match ($predikat) {
                 'A', 'A-' => "Peserta didik sangat mampu mempraktikkan dan menyajikan tugas serta proyek {$mapel}.",
                 'B+', 'B' => "Peserta didik mampu mempraktikkan dan menyajikan tugas serta proyek {$mapel} dengan baik.",
@@ -184,6 +213,19 @@ class RaporCalculationService
             ->when($semester, fn ($q) => $q->where('semester', $semester))
             ->get();
 
+        // Kumpulkan semua TP yang terhubung pada nilai siswa untuk memperkaya deskripsi rapor
+        $allTpIds = $grades
+            ->flatMap(fn ($g) => is_array($g->tp_ids) ? $g->tp_ids : [])
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $tpMap = !empty($allTpIds)
+            ? TujuanPembelajaran::whereIn('id', $allTpIds)->get()->keyBy('id')
+            : collect();
+
         // 3. Ambil data penyesuaian / nilai bantuan / nilai olahan rapor jika ada
         $raporAdjustments = RaporGrade::query()
             ->where('student_id', $student->id)
@@ -204,19 +246,53 @@ class RaporCalculationService
             $subGrades = $grades->where('subject_id', $subject->id);
             $adjustment = $raporAdjustments->get($subject->id);
 
+            // Kumpulkan deskripsi TP untuk Pengetahuan (termasuk ujian) dan Keterampilan
+            $tpIdsP = $subGrades->whereIn('type', ['pengetahuan', 'ujian'])
+                ->flatMap(fn ($g) => is_array($g->tp_ids) ? $g->tp_ids : [])
+                ->map(fn ($id) => (int) $id)
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+            $tpIdsK = $subGrades->where('type', 'keterampilan')
+                ->flatMap(fn ($g) => is_array($g->tp_ids) ? $g->tp_ids : [])
+                ->map(fn ($id) => (int) $id)
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+            if (empty($tpIdsK)) {
+                $tpIdsK = $tpIdsP;
+            }
+
+            $tpDescP = collect($tpIdsP)
+                ->map(fn ($id) => $tpMap->get($id))
+                ->filter()
+                ->map(fn ($tp) => trim((string) ($tp->deskripsi_tp ?: $tp->materi)))
+                ->filter()
+                ->values()
+                ->all();
+            $tpDescK = collect($tpIdsK)
+                ->map(fn ($id) => $tpMap->get($id))
+                ->filter()
+                ->map(fn ($tp) => trim((string) ($tp->deskripsi_tp ?: $tp->materi)))
+                ->filter()
+                ->values()
+                ->all();
+
             // --- A. NILAI ASLI (Murni dari Guru Mapel) ---
             $rtNhP_asli = $subGrades->where('type', 'pengetahuan')->first()?->score;
             $uts_asli = $subGrades->where('type', 'ujian')->first()?->score;
             $naP_asli = self::calculateNaPengetahuan($rtNhP_asli, $uts_asli);
             $konversiP_asli = self::calculateKonversi($naP_asli);
             $predikatP_asli = self::determinePredikat($konversiP_asli, $naP_asli);
-            $deskripsiP_asli = self::generateDeskripsi('pengetahuan', $predikatP_asli, $subject->name);
+            $deskripsiP_asli = self::generateDeskripsi('pengetahuan', $predikatP_asli, $subject->name, $tpDescP);
 
             $rtNhK_asli = $subGrades->where('type', 'keterampilan')->first()?->score;
             $naK_asli = self::calculateNaKeterampilan($rtNhK_asli);
             $konversiK_asli = self::calculateKonversi($naK_asli);
             $predikatK_asli = self::determinePredikat($konversiK_asli, $naK_asli);
-            $deskripsiK_asli = self::generateDeskripsi('keterampilan', $predikatK_asli, $subject->name);
+            $deskripsiK_asli = self::generateDeskripsi('keterampilan', $predikatK_asli, $subject->name, $tpDescK);
 
             if ($naP_asli !== null) {
                 $totalNaAsli += $naP_asli;
@@ -248,11 +324,11 @@ class RaporCalculationService
 
             $konversiP_olah = self::calculateKonversi($naP_olah);
             $predikatP_olah = self::determinePredikat($konversiP_olah, $naP_olah);
-            $deskripsiP_olah = ($adjustment && $adjustment->deskripsi_pengetahuan) ? $adjustment->deskripsi_pengetahuan : self::generateDeskripsi('pengetahuan', $predikatP_olah, $subject->name);
+            $deskripsiP_olah = ($adjustment && $adjustment->deskripsi_pengetahuan) ? $adjustment->deskripsi_pengetahuan : self::generateDeskripsi('pengetahuan', $predikatP_olah, $subject->name, $tpDescP);
 
             $konversiK_olah = self::calculateKonversi($naK_olah);
             $predikatK_olah = self::determinePredikat($konversiK_olah, $naK_olah);
-            $deskripsiK_olah = ($adjustment && $adjustment->deskripsi_keterampilan) ? $adjustment->deskripsi_keterampilan : self::generateDeskripsi('keterampilan', $predikatK_olah, $subject->name);
+            $deskripsiK_olah = ($adjustment && $adjustment->deskripsi_keterampilan) ? $adjustment->deskripsi_keterampilan : self::generateDeskripsi('keterampilan', $predikatK_olah, $subject->name, $tpDescK);
 
             // --- C. PILIH NILAI AKTIF SESUAI MODE ---
             if ($mode === 'asli') {
@@ -299,6 +375,8 @@ class RaporCalculationService
                 'kelompok' => $subject->kelompok ?? 'Muatan Nasional',
                 'is_edited' => $isEdited,
                 'catatan_bantuan' => $catatanBantuan,
+                'tp_ids' => array_values(array_unique(array_merge($tpIdsP, $tpIdsK))),
+                'tp_descriptions' => array_values(array_unique(array_merge($tpDescP, $tpDescK))),
 
                 // Data nilai aktif (untuk cetak dan tampilan rapor)
                 'pengetahuan' => [

@@ -8,6 +8,7 @@ use App\Models\Grade;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\TeacherSubjectClass;
+use App\Models\TujuanPembelajaran;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
@@ -52,6 +53,7 @@ class InputNilaiMapel extends Page
     public ?int $selectedAcademicYearId = null;
     public string $selectedSemester = 'Ganjil';
     public array $scores = [];
+    public array $selectedTpIds = [];
     public string $search = '';
 
     // Quick fill helper
@@ -137,6 +139,7 @@ class InputNilaiMapel extends Page
     {
         if (!$this->selectedSubjectId || !$this->selectedClassroomId || !$this->selectedAcademicYearId) {
             $this->scores = [];
+            $this->selectedTpIds = [];
             return;
         }
 
@@ -153,6 +156,16 @@ class InputNilaiMapel extends Page
         ->whereIn('student_id', $students->pluck('id'))
         ->get();
 
+        $loadedTpIds = [];
+        foreach ($existingGrades as $grade) {
+            if (!empty($grade->tp_ids) && is_array($grade->tp_ids)) {
+                foreach ($grade->tp_ids as $tpId) {
+                    $loadedTpIds[] = (int) $tpId;
+                }
+            }
+        }
+        $this->selectedTpIds = array_values(array_unique(array_filter($loadedTpIds)));
+
         $this->scores = [];
         foreach ($students as $student) {
             $studentGrades = $existingGrades->where('student_id', $student->id);
@@ -166,6 +179,61 @@ class InputNilaiMapel extends Page
                 'ujian'        => $u !== null ? (string)$u : '',
             ];
         }
+    }
+
+    public function getAvailableTps(): Collection
+    {
+        if (!$this->selectedSubjectId) {
+            return collect();
+        }
+
+        $tingkat = null;
+        if ($this->selectedClassroomId) {
+            $rawTingkat = Classroom::where('id', $this->selectedClassroomId)->value('tingkat');
+            if ($rawTingkat && preg_match('/(7|8|9)/', (string) $rawTingkat, $m)) {
+                $tingkat = $m[1];
+            }
+        }
+
+        $baseQuery = TujuanPembelajaran::query()
+            ->published()
+            ->where('subject_id', $this->selectedSubjectId);
+
+        if ($tingkat) {
+            $filtered = (clone $baseQuery)
+                ->where(function ($w) use ($tingkat) {
+                    $w->where('kelas_tingkat', $tingkat)
+                      ->orWhere('kelas_tingkat', 'like', "%{$tingkat}%")
+                      ->orWhereNull('kelas_tingkat');
+                })
+                ->orderBy('kode_tp')
+                ->orderBy('id')
+                ->get();
+
+            if ($filtered->isNotEmpty()) {
+                return $filtered;
+            }
+        }
+
+        return $baseQuery->orderBy('kode_tp')->orderBy('id')->get();
+    }
+
+    public function selectAllTps(): void
+    {
+        if (!$this->canEditCurrentSubject()) {
+            return;
+        }
+
+        $this->selectedTpIds = $this->getAvailableTps()->pluck('id')->map(fn ($id) => (int) $id)->values()->toArray();
+    }
+
+    public function clearSelectedTps(): void
+    {
+        if (!$this->canEditCurrentSubject()) {
+            return;
+        }
+
+        $this->selectedTpIds = [];
     }
 
     public function canEditCurrentSubject(): bool
@@ -208,6 +276,7 @@ class InputNilaiMapel extends Page
 
         $subject = Subject::find($this->selectedSubjectId);
         $classroom = Classroom::find($this->selectedClassroomId);
+        $tpIds = array_values(array_unique(array_filter(array_map('intval', $this->selectedTpIds))));
 
         $savedCount = 0;
         foreach ($this->scores as $studentId => $row) {
@@ -233,6 +302,7 @@ class InputNilaiMapel extends Page
                             'score'        => $scoreVal,
                             'classroom_id' => $this->selectedClassroomId,
                             'teacher_id'   => Auth::id(),
+                            'tp_ids'       => !empty($tpIds) ? $tpIds : null,
                         ]
                     );
                     $savedCount++;
@@ -473,6 +543,7 @@ class InputNilaiMapel extends Page
             'tuntasPercent'     => $tuntasPercent,
             'canEdit'           => $this->canEditCurrentSubject(),
             'teachedSubjectIds' => Auth::user()?->getTeachedSubjectIds() ?? [],
+            'availableTps'      => $this->getAvailableTps(),
         ];
     }
 }

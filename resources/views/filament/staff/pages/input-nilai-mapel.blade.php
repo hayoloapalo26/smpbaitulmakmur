@@ -245,6 +245,84 @@
                 </div>
             @endif
 
+            {{-- 2B. PILIHAN TUJUAN PEMBELAJARAN (TP) YANG DINILAI (MULTIPLE CHOICE) --}}
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-3 border-b border-gray-100 dark:border-gray-800">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                                <x-heroicon-o-check-badge class="w-5 h-5 text-primary-500" />
+                                Tujuan Pembelajaran (TP) yang Dinilai
+                            </h3>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800">
+                                Multiple Choice • {{ count($selectedTpIds ?? []) }} TP Dipilih
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            Pilih satu atau lebih TP yang dinilai pada mata pelajaran <strong>{{ $selectedSubject->name }}</strong>. Pilihan TP ini akan tersimpan pada nilai siswa dan memengaruhi deskripsi capaian pada Rapor.
+                        </p>
+                    </div>
+
+                    @if($canEdit && $availableTps->isNotEmpty())
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button"
+                                    wire:click="selectAllTps"
+                                    class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-primary-50 hover:bg-primary-100 dark:bg-primary-950/50 dark:hover:bg-primary-900/60 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800 transition">
+                                Pilih Semua
+                            </button>
+                            <button type="button"
+                                    wire:click="clearSelectedTps"
+                                    class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 transition">
+                                Kosongkan
+                            </button>
+                        </div>
+                    @endif
+                </div>
+
+                @if($availableTps->isEmpty())
+                    <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400 flex items-center justify-between gap-3">
+                        <span>Belum ada Tujuan Pembelajaran (TP) yang terdaftar untuk mata pelajaran <strong>{{ $selectedSubject->name }}</strong>.</span>
+                        <a href="{{ url('/staff/tujuan-pembelajarans') }}" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline shrink-0">
+                            + Kelola TP
+                        </a>
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1">
+                        @foreach($availableTps as $tp)
+                            @php
+                                $isTpChecked = in_array((int) $tp->id, array_map('intval', $selectedTpIds ?? []), true);
+                            @endphp
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl border transition-all {{ $canEdit ? 'cursor-pointer' : 'cursor-default opacity-85' }} {{ $isTpChecked
+                                ? 'bg-primary-50/80 dark:bg-primary-950/40 border-primary-400 dark:border-primary-700 shadow-sm'
+                                : 'bg-gray-50/70 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700/60 hover:bg-gray-100/70 dark:hover:bg-gray-800' }}">
+                                <input type="checkbox"
+                                       wire:model.live="selectedTpIds"
+                                       value="{{ $tp->id }}"
+                                       @disabled(!$canEdit)
+                                       class="mt-0.5 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                                        @if(!empty($tp->kode_tp))
+                                            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-primary-600 text-white">
+                                                {{ $tp->kode_tp }}
+                                            </span>
+                                        @endif
+                                        @if(!empty($tp->materi))
+                                            <span class="text-[11px] font-bold text-gray-800 dark:text-gray-200 truncate">
+                                                {{ $tp->materi }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="text-xs text-gray-600 dark:text-gray-300 leading-snug line-clamp-2">
+                                        {{ $tp->deskripsi_tp ?: ($tp->materi ?: 'Tujuan Pembelajaran #' . $tp->id) }}
+                                    </p>
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
             {{-- 3. TABEL SPREADSHEET INPUT / VIEW NILAI SISWA PER MAPEL --}}
             <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm overflow-hidden">
                 
