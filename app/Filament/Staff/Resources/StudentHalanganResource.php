@@ -117,7 +117,8 @@ class StudentHalanganResource extends Resource
 
                     Forms\Components\DatePicker::make('tanggal_selesai')
                         ->label('Selesai Tanggal')
-                        ->helperText('Kosongkan jika belum tahu kapan selesai')
+                        ->default(now())
+                        ->helperText('Otomatis default 1 hari (sama dengan tanggal mulai); ubah jika berlangsung lebih dari 1 hari.')
                         ->nullable(),
 
                     Forms\Components\Textarea::make('catatan')

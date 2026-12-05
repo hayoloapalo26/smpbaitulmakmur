@@ -1013,7 +1013,7 @@ class PresensiIzinSiswaResource extends Resource
                         Forms\Components\Select::make('durasi_hari')
                             ->label('Estimasi Lama Periode Halangan')
                             ->options([
-                                1  => '1 Hari (Hari Ini Saja)',
+                                1  => '1 Hari (Otomatis / Hari Ini Saja)',
                                 2  => '2 Hari',
                                 3  => '3 Hari',
                                 5  => '5 Hari',
@@ -1021,18 +1021,18 @@ class PresensiIzinSiswaResource extends Resource
                                 10 => '10 Hari',
                                 14 => '14 Hari (Maksimal)',
                             ])
-                            ->default(7)
+                            ->default(1)
                             ->reactive()
                             ->afterStateUpdated(function ($state, callable $set, $get) {
                                 $start = $get('tanggal_mulai') ?: now()->toDateString();
-                                $days = (int) ($state ?: 7);
+                                $days = (int) ($state ?: 1);
                                 $set('tanggal_selesai', Carbon::parse($start)->addDays($days - 1)->toDateString());
                             })
-                            ->helperText('Pilih durasi estimasi siswi berhalangan sholat.'),
+                            ->helperText('Otomatis tercatat 1 hari. Ubah durasi jika perlu lebih dari 1 hari.'),
 
                         Forms\Components\DatePicker::make('tanggal_selesai')
                             ->label('Tanggal Selesai Halangan')
-                            ->default(fn ($livewire) => Carbon::parse(static::getActiveDate($livewire))->addDays(6)->toDateString())
+                            ->default(fn ($livewire) => static::getActiveDate($livewire))
                             ->required(),
 
                         Forms\Components\TextInput::make('keterangan')
@@ -1502,7 +1502,7 @@ class PresensiIzinSiswaResource extends Resource
                                 ->required(),
                             Forms\Components\DatePicker::make('tanggal_selesai')
                                 ->label('Tanggal Selesai')
-                                ->default(fn ($livewire) => Carbon::parse(static::getActiveDate($livewire))->addDays(6)->toDateString())
+                                ->default(fn ($livewire) => static::getActiveDate($livewire))
                                 ->required(),
                             Forms\Components\TextInput::make('keterangan')
                                 ->label('Keterangan')

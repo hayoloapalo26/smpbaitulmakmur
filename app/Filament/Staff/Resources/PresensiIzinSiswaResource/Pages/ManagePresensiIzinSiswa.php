@@ -430,24 +430,24 @@ class ManagePresensiIzinSiswa extends ManageRecords
                     Forms\Components\Select::make('durasi_hari')
                         ->label('Estimasi Lama Halangan')
                         ->options([
-                            1  => '1 Hari (Hari Ini Saja)',
+                            1  => '1 Hari (Otomatis / Hari Ini Saja)',
                             3  => '3 Hari',
                             5  => '5 Hari',
                             7  => '7 Hari (Standar Siklus)',
                             10 => '10 Hari',
                             14 => '14 Hari (Maksimal)',
                         ])
-                        ->default(7)
+                        ->default(1)
                         ->reactive()
                         ->afterStateUpdated(function ($state, callable $set, $get) {
                             $start = $get('tanggal_mulai') ?: now()->toDateString();
-                            $days = (int) ($state ?: 7);
+                            $days = (int) ($state ?: 1);
                             $set('tanggal_selesai', Carbon::parse($start)->addDays($days - 1)->toDateString());
                         }),
 
                     Forms\Components\DatePicker::make('tanggal_selesai')
                         ->label('Tanggal Selesai Halangan')
-                        ->default(fn () => Carbon::parse($this->filterTanggal ?: Carbon::today()->toDateString())->addDays(6)->toDateString())
+                        ->default(fn () => $this->filterTanggal ?: Carbon::today()->toDateString())
                         ->required(),
 
                     Forms\Components\TextInput::make('keterangan')

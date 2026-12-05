@@ -15,6 +15,12 @@ class StudentHalangan extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (StudentHalangan $halangan) {
+            if (empty($halangan->tanggal_selesai) && !empty($halangan->tanggal_mulai)) {
+                $halangan->tanggal_selesai = \Carbon\Carbon::parse($halangan->tanggal_mulai)->toDateString();
+            }
+        });
+
         static::saved(function (StudentHalangan $halangan) {
             $student = $halangan->student;
             if (!$student) {
@@ -24,7 +30,7 @@ class StudentHalangan extends Model
             $startDate = \Carbon\Carbon::parse($halangan->tanggal_mulai);
             $endDate = $halangan->tanggal_selesai
                 ? \Carbon\Carbon::parse($halangan->tanggal_selesai)
-                : $startDate->copy()->addDays(6);
+                : $startDate->copy();
 
             if ($endDate->diffInDays($startDate) > 14) {
                 $endDate = $startDate->copy()->addDays(14);
@@ -102,8 +108,10 @@ class StudentHalangan extends Model
             ->where('student_id', $studentId)
             ->whereDate('tanggal_mulai', '<=', $dateStr)
             ->where(function ($q) use ($dateStr) {
-                $q->whereNull('tanggal_selesai')
-                  ->orWhereDate('tanggal_selesai', '>=', $dateStr);
+                $q->where(function ($sq) use ($dateStr) {
+                    $sq->whereNull('tanggal_selesai')
+                       ->whereDate('tanggal_mulai', '=', $dateStr);
+                })->orWhereDate('tanggal_selesai', '>=', $dateStr);
             })
             ->exists();
     }
