@@ -406,7 +406,9 @@ class PresensiIzinSiswaResource extends Resource
                         if ($att && $att->status === 'hadir') {
                             $jam = $att->waktu_kedatangan ? Carbon::parse($att->waktu_kedatangan)->format('H:i') : '-';
                             $cutoff = $isKeputrian ? '12:30' : '12:15';
-                            $isLate = $att->is_late || ($att->waktu_kedatangan && Carbon::parse($att->waktu_kedatangan)->format('H:i') > $cutoff);
+                            $isLate = DailyAttendance::isDhuhurOnTimeExceptionDate($tanggal)
+                                ? false
+                                : ($att->is_late || ($att->waktu_kedatangan && Carbon::parse($att->waktu_kedatangan)->format('H:i') > $cutoff));
 
                             if ($isLate) {
                                 $lateLabel = $isKeputrian ? 'Terlambat Keputrian' : ($isFriday ? 'Terlambat Jum\'at' : 'Terlambat');
@@ -1143,8 +1145,8 @@ class PresensiIzinSiswaResource extends Resource
                             $isLate = (bool) ($data['is_late'] ?? false);
                             if (!$isLate && $jam) {
                                 if ($sesi === 'masuk' && $jam >= '06:46') $isLate = true;
-                                if ($sesi === 'keputrian' && $jam > '12:30') $isLate = true;
-                                if ($sesi === 'sholat_dhuhur' && $jam > '12:15') $isLate = true;
+                                if ($sesi === 'keputrian' && $jam > '12:30' && !DailyAttendance::isDhuhurOnTimeExceptionDate($tanggal)) $isLate = true;
+                                if ($sesi === 'sholat_dhuhur' && $jam > '12:15' && !DailyAttendance::isDhuhurOnTimeExceptionDate($tanggal)) $isLate = true;
                                 if ($sesi === 'sholat_ashar' && $jam > '15:15') $isLate = true;
                             }
                         }

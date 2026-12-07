@@ -1205,6 +1205,10 @@ class FingerspotAttendanceController extends Controller
         $isLate = $scanMinutes > $limitMinutes;
         $jamScan = $waktu->format('H:i');
 
+        if (in_array($tipe, ['sholat_dhuhur', 'keputrian']) && \App\Models\DailyAttendance::isDhuhurOnTimeExceptionDate($waktu->toDateString())) {
+            $isLate = false;
+        }
+
         if ($isLate) {
             $lateBy = $scanMinutes - $limitMinutes;
             $keterangan = "Terlambat {$label} (+{$lateBy} menit, scan {$jamScan}, batas {$rule['limit_str']}) via Fingerspot ({$metode})";

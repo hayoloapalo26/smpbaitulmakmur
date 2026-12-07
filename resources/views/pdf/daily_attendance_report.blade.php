@@ -434,7 +434,9 @@
                         } elseif ($attDhuhur && $attDhuhur->status === 'hadir') {
                             $jamDhuhur = $attDhuhur->waktu_kedatangan ? \Carbon\Carbon::parse($attDhuhur->waktu_kedatangan)->format('H:i') : 'Hadir';
                             $cutoff = $isKeputrian ? '12:30' : '12:15';
-                            $isLate = $attDhuhur->is_late || ($attDhuhur->waktu_kedatangan && \Carbon\Carbon::parse($attDhuhur->waktu_kedatangan)->format('H:i') > $cutoff);
+                            $isLate = \App\Models\DailyAttendance::isDhuhurOnTimeExceptionDate($tanggal)
+                                ? false
+                                : ($attDhuhur->is_late || ($attDhuhur->waktu_kedatangan && \Carbon\Carbon::parse($attDhuhur->waktu_kedatangan)->format('H:i') > $cutoff));
                             if ($isKeputrian) {
                                 $ketDhuhur = $isLate ? 'Terlambat Keputrian' : 'Tepat Waktu (Keputrian)';
                             } else {

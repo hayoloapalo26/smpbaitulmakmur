@@ -21,6 +21,19 @@ class DailyAttendance extends Model
 
     public static bool $isSyncing = false;
 
+    public const DHUHUR_ON_TIME_EXCEPTION_DATES = [
+        '2026-12-07',
+    ];
+
+    public static function isDhuhurOnTimeExceptionDate(?string $date): bool
+    {
+        if (empty($date)) {
+            return false;
+        }
+
+        return in_array(Carbon::parse($date)->toDateString(), self::DHUHUR_ON_TIME_EXCEPTION_DATES, true);
+    }
+
     protected static function booted(): void
     {
         static::saving(function (DailyAttendance $attendance) {
@@ -73,6 +86,17 @@ class DailyAttendance extends Model
             // Pastikan kolom late_penalty_points tidak pernah bernilai null (hindari constraint violation 1048 pada DB)
             if (is_null($attendance->late_penalty_points)) {
                 $attendance->late_penalty_points = 0;
+            }
+
+            // Khusus tanggal pengecualian kegiatan sekolah: Sholat Dhuhur / Keputrian tercatat Tepat Waktu
+            if (
+                in_array($attendance->tipe_absen, ['sholat_dhuhur', 'keputrian'])
+                && $attendance->status === 'hadir'
+                && self::isDhuhurOnTimeExceptionDate($attendance->tanggal ? Carbon::parse($attendance->tanggal)->toDateString() : null)
+            ) {
+                $attendance->is_late = false;
+                $attendance->late_penalty_points = 0;
+                $attendance->late_approval_status = null;
             }
         });
 
