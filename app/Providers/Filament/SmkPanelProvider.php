@@ -32,7 +32,7 @@ class SmkPanelProvider extends PanelProvider
             ->brandLogoHeight('auto')
             ->font('Plus Jakarta Sans', provider: \Filament\FontProviders\LocalFontProvider::class)
             ->colors([
-                'primary' => '#06b6d4', // Cyan/Sky Blue
+                'primary' => '#ED6926',
                 'success' => '#10b981', // Emerald
                 'warning' => '#f59e0b', // Amber
                 'danger'  => '#f43f5e', // Rose

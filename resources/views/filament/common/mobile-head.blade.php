@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Baitul Makmur">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#FF8200">
+<meta name="theme-color" content="#F58222">
 
 <style>
     /* ========================================================

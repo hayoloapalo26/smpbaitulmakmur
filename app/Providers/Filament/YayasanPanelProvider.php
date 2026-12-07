@@ -33,7 +33,7 @@ class YayasanPanelProvider extends PanelProvider
             ->brandLogoHeight('auto')
             ->font('Plus Jakarta Sans', provider: \Filament\FontProviders\LocalFontProvider::class)
             ->colors([
-                'primary' => '#FF8200', // Sunset Orange
+                'primary' => '#ED6926',
                 'success' => '#16a34a', // Green
                 'warning' => '#ffbb88', // Peach
                 'info' => '#3B82F6', // Sky Blue

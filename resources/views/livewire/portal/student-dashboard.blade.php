@@ -1,23 +1,20 @@
 <div class="max-w-7xl mx-auto py-4 sm:py-8 px-2.5 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
     
     <!-- Hero / Welcome Section -->
-    <div class="bmos-student-hero overflow-hidden relative">
-        <!-- Abstract Decoration -->
-        <div class="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
-        <div class="absolute bottom-0 left-10 -mb-4 w-24 h-24 bg-white opacity-10 rounded-full blur-xl"></div>
+    <div class="bmos-portal-hero bmos-student-hero overflow-hidden relative text-white">
         
         <div class="p-5 sm:p-10 relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="text-center md:text-left text-white">
-                <p class="text-emerald-100 font-medium mb-1 tracking-wide uppercase text-xs sm:text-sm">Dashboard Siswa</p>
+                <p class="bmos-portal-hero-note font-medium mb-1 tracking-wide uppercase text-xs sm:text-sm">Dashboard Siswa</p>
                 <h1 class="bmos-portal-greeting font-extrabold tracking-tight">Selamat datang, {{ $student->name }}!</h1>
-                <p class="mt-2 text-emerald-50 max-w-xl text-xs sm:text-sm">Pantau perkembangan karakter, progres tahfidz, dan tugas harianmu di sini.</p>
+                <p class="bmos-portal-hero-note mt-2 max-w-xl text-xs sm:text-sm">Pantau perkembangan karakter, progres tahfidz, dan tugas harianmu di sini.</p>
             </div>
             
             <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center shadow-inner min-w-[200px]">
-                <p class="text-emerald-50 text-sm font-semibold uppercase tracking-wider mb-2">Skor Karakter</p>
+                <p class="bmos-portal-hero-note text-sm font-semibold uppercase tracking-wider mb-2">Skor Karakter</p>
                 <div class="flex items-center justify-center gap-3">
                     <span class="text-5xl font-black text-white drop-shadow-md">{{ $student->character_score }}</span>
-                    <span class="text-2xl text-emerald-200">/ 100</span>
+                    <span class="bmos-portal-hero-note text-2xl">/ 100</span>
                 </div>
                 <div class="mt-3">
                     @if($student->character_score >= 80)

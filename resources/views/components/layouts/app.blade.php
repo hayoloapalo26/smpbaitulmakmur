@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="SIMS Baitul Makmur">
-    <meta name="theme-color" content="#FF8200">
+    <meta name="theme-color" content="#F58222">
     <title>{{ $title ?? 'Sistem Informasi Manajemen Sekolah — Portal Baitul Makmur' }}</title>
 
     <style>

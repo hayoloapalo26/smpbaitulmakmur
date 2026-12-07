@@ -8,12 +8,16 @@
 
 :root {
     --bmos-font: "Plus Jakarta Sans", system-ui, sans-serif;
-    --bmos-orange: #ff8200;
+    --bmos-orange: #f58222;
+    --bmos-terracotta: #e45527;
+    --bmos-charcoal: #38382e;
+    --bmos-apricot: #ffdbb7;
+    --bmos-brand-stripe: linear-gradient(90deg, var(--bmos-terracotta), var(--bmos-orange));
     --bmos-orange-ink: #9a3412;
-    --bmos-background: #f8f7f4;
+    --bmos-background: #faf7f2;
     --bmos-surface: #fff;
-    --bmos-line: #e7e3dd;
-    --bmos-text: #292721;
+    --bmos-line: #ebdfd2;
+    --bmos-text: var(--bmos-charcoal);
     --bmos-muted: #625b51;
     --bmos-hover: #f7f4ef;
     --bmos-radius: 0.875rem;
@@ -108,6 +112,10 @@ body.bmos-portal {
     box-shadow: none;
 }
 
+.fi-body .fi-topbar > nav {
+    border-top: 2px solid var(--bmos-orange);
+}
+
 .fi-body aside.fi-sidebar {
     border-inline-end: 1px solid var(--bmos-line) !important;
     background-color: var(--bmos-surface);
@@ -162,6 +170,14 @@ aside.fi-sidebar .fi-sidebar-group .fi-sidebar-group-label .fi-sidebar-group-lab
 /* The panel providers also set active and hover styles with !important. */
 aside.fi-sidebar .fi-sidebar-item > .fi-sidebar-item-button[href]:hover {
     background: var(--bmos-hover) !important;
+}
+
+.fi-sidebar .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-button:hover .fi-sidebar-item-icon {
+    color: var(--bmos-orange-ink) !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-button:hover .fi-sidebar-item-icon {
+    color: var(--bmos-apricot) !important;
 }
 
 aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
@@ -241,7 +257,8 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     overflow: hidden;
     padding: var(--login-padding);
     border-radius: 1.1875rem 1.1875rem 0 0;
-    background: linear-gradient(150deg, #28221e 24%, #35241d 60%, #913612);
+    background: radial-gradient(ellipse at 100% 0%, #b94016, transparent 64%),
+        linear-gradient(155deg, var(--bmos-charcoal), #703016 67%, #93350f);
     color: #fff;
 }
 
@@ -263,8 +280,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-login-brand .bmos-brand-mark img {
-    width: 3.375rem;
-    height: 2.5rem;
+    width: min(15rem, 100%);
+    height: auto;
+    aspect-ratio: 1024 / 214;
+    object-fit: contain;
 }
 
 .bmos-login-institution {
@@ -321,14 +340,14 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .bmos-login #form .fi-btn[type="submit"] {
     min-height: 2.75rem;
-    background-color: rgb(var(--primary-700, 154 52 18));
+    background: linear-gradient(110deg, #a43716, #b44509);
     color: #fff;
     box-shadow: none;
     transform: none;
 }
 
 .bmos-login #form .fi-btn[type="submit"]:hover {
-    background-color: rgb(var(--primary-800, 124 45 18));
+    background: #872e11;
 }
 
 .bmos-login-help {
@@ -376,9 +395,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 .bmos-dashboard-header {
     padding: clamp(1rem, 2.4vw, 2rem);
     border: 1px solid #4b3c32;
-    border-top: 0.1875rem solid var(--bmos-orange);
+    border-top: 0.1875rem solid transparent;
     border-radius: 1rem;
-    background: linear-gradient(125deg, #28221e 25%, #352920 68%, #543322);
+    background: linear-gradient(125deg, #343329 25%, #493126 66%, #7c3517) padding-box,
+        var(--bmos-brand-stripe) border-box;
     box-shadow: var(--bmos-shadow);
     color: #fff;
 }
@@ -590,6 +610,44 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     font-weight: 750;
 }
 
+.bmos-pillar {
+    overflow: hidden;
+    border: 1px solid var(--bmos-line);
+    border-top: 0.1875rem solid var(--pillar-color);
+    border-radius: var(--bmos-radius);
+    background-color: var(--bmos-surface);
+    box-shadow: var(--bmos-shadow);
+}
+
+.bmos-pillar:hover,
+.bmos-pillar:focus-within {
+    border-color: var(--pillar-color);
+}
+
+.bmos-pillar-heading {
+    background: linear-gradient(135deg, var(--bmos-surface), var(--pillar-tint));
+}
+
+.dark .bmos-pillar-heading {
+    background: color-mix(in srgb, var(--pillar-color) 16%, var(--bmos-surface));
+}
+
+.bmos-pillar-heading h3 {
+    color: var(--bmos-text);
+}
+
+.bmos-pillar-count {
+    color: var(--bmos-muted);
+}
+
+.bmos-pillar-icon {
+    color: var(--pillar-color);
+}
+
+.dark .bmos-pillar-icon {
+    color: color-mix(in srgb, var(--pillar-color), white 42%);
+}
+
 .bmos-portal {
     margin: 0;
     background-color: var(--bmos-background);
@@ -600,9 +658,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     position: sticky;
     z-index: 50;
     top: 0;
-    border-top: 0.1875rem solid var(--bmos-orange);
+    border-top: 0.1875rem solid transparent;
     border-bottom: 1px solid var(--bmos-line);
-    background: var(--bmos-surface);
+    background: linear-gradient(var(--bmos-surface), var(--bmos-surface)) padding-box,
+        var(--bmos-brand-stripe) border-box;
 }
 
 .bmos-portal-header-row {
@@ -610,7 +669,7 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-portal-header .bmos-brand-name small {
-    color: #047857;
+    color: var(--bmos-orange-ink);
 }
 
 .bmos-portal-logout {
@@ -645,6 +704,7 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     border-inline-start: 0.1875rem solid var(--bmos-orange);
     border-radius: var(--bmos-radius);
     box-shadow: var(--bmos-shadow);
+    background: linear-gradient(120deg, var(--bmos-surface) 60%, #fff2e4);
 }
 
 .bmos-portal-greeting {
@@ -672,11 +732,27 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     color: #fff;
 }
 
-.bmos-student-hero {
-    border-top: 0.1875rem solid var(--bmos-orange);
+.bmos-portal-hero {
+    border-top: 0.1875rem solid transparent;
     border-radius: var(--bmos-radius);
-    background: linear-gradient(135deg, #065f46, #115e59);
+    background: linear-gradient(130deg, #39352b, #633019 66%, #963c17) padding-box,
+        var(--bmos-brand-stripe) border-box;
     box-shadow: var(--bmos-shadow);
+}
+
+.bmos-portal-hero-note {
+    color: #ffe1c6;
+}
+
+.bmos-portal-avatar {
+    border: 1px solid var(--bmos-orange);
+    background-color: rgb(0 0 0 / 24%);
+    color: var(--bmos-apricot);
+}
+
+.bmos-portal-class {
+    background-color: var(--bmos-apricot);
+    color: #702710;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -128,35 +128,29 @@
     @endphp
 
     <!-- 2. ACTIVE STUDENT HERO BANNER -->
-    <div class="rounded-2xl sm:rounded-3xl shadow-xl shadow-emerald-900/10 overflow-hidden relative bg-gradient-to-br from-emerald-800 via-teal-700 to-cyan-700 text-white p-5 sm:p-7 lg:p-8">
-        <!-- Decorative Ambient Orbs -->
-        <div class="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 bg-[#FF8200]/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute bottom-0 left-1/3 -mb-12 w-48 h-48 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
-
+    <div class="bmos-portal-hero overflow-hidden relative text-white p-5 sm:p-7 lg:p-8">
         <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
             <!-- Student Profile Info -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0 flex-1">
                 <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#FF8200] to-amber-400 p-[2px] shadow-lg shrink-0">
-                        <div class="w-full h-full rounded-[14px] bg-emerald-900/80 backdrop-blur-md flex items-center justify-center text-xl sm:text-2xl font-black text-white">
+                    <div class="bmos-portal-avatar w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0">
                             {{ strtoupper(substr($activeStudent->name, 0, 1)) }}
-                        </div>
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 flex-wrap">
                             <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white break-words">
                                 {{ $activeStudent->name }}
                             </h2>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FF8200] text-white shadow-xs shrink-0">
+                            <span class="bmos-portal-class px-2.5 py-0.5 rounded-full text-xs font-bold">
                                 {{ $activeStudent->classroom?->name ?? 'Belum ada kelas' }}
                             </span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-emerald-100 mt-1.5">
+                        <div class="bmos-portal-hero-note flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm mt-1.5">
                             <span>NISN: <strong class="text-white">{{ $activeStudent->nisn ?: '-' }}</strong></span>
-                            <span class="hidden sm:inline text-emerald-300">•</span>
+                            <span class="hidden sm:inline" aria-hidden="true">•</span>
                             <span>Wali Kelas: <strong class="text-white">{{ $activeStudent->classroom?->waliKelas?->name ?? 'Belum ditentukan' }}</strong></span>
                         </div>
-                        <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/20 border border-white/15 text-[11px] font-semibold text-emerald-50">
+                        <div class="bmos-portal-hero-note mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/20 border border-white/15 text-[11px] font-semibold">
                             <span>📅</span>
                             <span>Tanggal Pantau: <strong class="text-white">{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('l, d F Y') }}</strong></span>
                         </div>
@@ -168,7 +162,7 @@
             <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 w-full xl:w-auto xl:min-w-[420px]">
                 <!-- Akademik & Hadir -->
                 <div class="bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-100 truncate">Akademik</span>
+                    <span class="bmos-portal-hero-note text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate">Akademik</span>
                     <div class="text-lg sm:text-2xl font-black text-white mt-1">{{ $academicPct }}%</div>
                     <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden mt-2">
                         <div class="h-full bg-gradient-to-r from-amber-300 to-[#FF8200] rounded-full" style="width: {{ min(100, max(0, $academicPct)) }}%"></div>
@@ -177,7 +171,7 @@
 
                 <!-- Skor Karakter -->
                 <div class="bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-100 truncate">Karakter</span>
+                    <span class="bmos-portal-hero-note text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate">Karakter</span>
                     <div class="text-lg sm:text-2xl font-black text-white mt-1">{{ $totalCharacterPoints }} <span class="text-[11px] font-semibold text-emerald-200">Poin</span></div>
                     <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden mt-2">
                         <div class="h-full bg-gradient-to-r from-emerald-300 to-cyan-300 rounded-full" style="width: {{ min(100, max(0, $characterPct)) }}%"></div>
@@ -186,7 +180,7 @@
 
                 <!-- Predikat Sikap -->
                 <div class="bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
-                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-100 truncate">Nilai Sikap</span>
+                    <span class="bmos-portal-hero-note text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate">Nilai Sikap</span>
                     <div class="text-lg sm:text-2xl font-black text-amber-300 mt-1">{{ $sikap['predikat'] }}</div>
                     <span class="text-[10px] text-emerald-100 font-semibold truncate mt-1">
                         {{ $countViolations === 0 ? 'Disiplin Baik' : "{$countViolations} Catatan" }}

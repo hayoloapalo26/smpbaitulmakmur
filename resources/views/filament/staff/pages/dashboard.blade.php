@@ -458,15 +458,15 @@
         {{-- 2. GRID KARTU PER PILAR DENGAN GRAFIK BERWARNA --}}
         @php
             $palettes = [
-                1 => ['base' => '#8B5CF6', 'light' => '#EDE9FE', 'name' => 'violet'],
-                2 => ['base' => '#EC4899', 'light' => '#FCE7F3', 'name' => 'pink'],
-                3 => ['base' => '#0EA5E9', 'light' => '#E0F2FE', 'name' => 'sky'],
-                4 => ['base' => '#10B981', 'light' => '#D1FAE5', 'name' => 'emerald'],
-                5 => ['base' => '#F59E0B', 'light' => '#FEF3C7', 'name' => 'amber'],
-                6 => ['base' => '#F97316', 'light' => '#FFEDD5', 'name' => 'orange'],
-                7 => ['base' => '#F43F5E', 'light' => '#FFE4E6', 'name' => 'rose'],
-                8 => ['base' => '#6366F1', 'light' => '#E0E7FF', 'name' => 'indigo'],
-                9 => ['base' => '#14B8A6', 'light' => '#CCFBF1', 'name' => 'teal'],
+                1 => ['base' => '#AD3B17', 'light' => '#FFE8D8'],
+                2 => ['base' => '#A15C0D', 'light' => '#FFF1CD'],
+                3 => ['base' => '#146B84', 'light' => '#E4F5FA'],
+                4 => ['base' => '#207154', 'light' => '#E2F3E9'],
+                5 => ['base' => '#8B477E', 'light' => '#F7E9F3'],
+                6 => ['base' => '#A84D1B', 'light' => '#FBE7D6'],
+                7 => ['base' => '#AD3C50', 'light' => '#FBE7EB'],
+                8 => ['base' => '#4D56A3', 'light' => '#EDF0FB'],
+                9 => ['base' => '#16726C', 'light' => '#DFF4EF'],
             ];
         @endphp
 
@@ -486,7 +486,7 @@
                     $lightHex = $color['light'];
                     
                     if ($percentage == 100) {
-                        $baseHex = '#10B981'; // Emerald for 100%
+                        $baseHex = '#207154';
                         $lightHex = '#D1FAE5'; 
                     }
 
@@ -504,15 +504,11 @@
                     $pillarIcon = $icons[$pillar['order'] % 10] ?? 'heroicon-o-check-circle';
                 @endphp
                 
-                <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-lg border-2 border-transparent flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group" 
+                <div class="bmos-pillar flex flex-col group"
                      x-data="{ expanded: false }"
-                     x-on:mouseenter="$el.style.borderColor = '{{ $baseHex }}'"
-                     x-on:mouseleave="$el.style.borderColor = 'transparent'">
+                     style="--pillar-color: {{ $baseHex }}; --pillar-tint: {{ $lightHex }};">
                     
-                    <div class="flex-1 p-5 sm:p-6 cursor-pointer flex gap-3.5 sm:gap-5 items-center relative overflow-hidden" @click="expanded = !expanded" style="background: linear-gradient(135deg, white 0%, {{$lightHex}} 100%);">
-                        <div class="absolute -right-6 -bottom-6 opacity-10">
-                            <svg class="w-32 h-32" fill="{{$baseHex}}" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/></svg>
-                        </div>
+                    <div class="bmos-pillar-heading flex-1 p-5 sm:p-6 cursor-pointer flex gap-3.5 sm:gap-5 items-center relative overflow-hidden" @click="expanded = !expanded">
                         
                         @if(!empty($pillar['has_percentage']))
                         <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center bg-white rounded-full shadow-md z-10">
@@ -530,21 +526,21 @@
                         @endif
                         <div class="flex-1 z-10 min-w-0">
                             <div class="mb-2">
-                                <x-dynamic-component :component="$pillarIcon" class="w-8 h-8 drop-shadow-sm" style="color: {{$baseHex}}" />
+                                <x-dynamic-component :component="$pillarIcon" class="bmos-pillar-icon w-8 h-8" />
                             </div>
                             <h3 class="font-extrabold text-gray-900 leading-tight text-lg mb-1">{{ $pillar['name'] }}</h3>
                             @if(!empty($pillar['has_percentage']))
                                 @if($total > 0)
-                                <p class="text-sm font-semibold text-gray-600">{{ $selesai }} dari {{ $total }} tugas tuntas</p>
+                                <p class="bmos-pillar-count text-sm font-semibold">{{ $selesai }} dari {{ $total }} tugas tuntas</p>
                                 @else
-                                <p class="text-sm font-semibold text-amber-600">Belum ada program kerja diinput</p>
+                                <p class="bmos-pillar-count text-sm font-semibold">Belum ada program kerja diinput</p>
                                 @endif
                             @else
-                            <p class="text-sm font-semibold text-rose-600">Klik untuk melihat status pembayaran SPP siswa</p>
+                            <p class="bmos-pillar-count text-sm font-semibold">Klik untuk melihat status pembayaran SPP siswa</p>
                             @endif
                         </div>
                         <div class="shrink-0 z-10">
-                            <button class="w-10 h-10 rounded-full bg-white shadow flex items-center justify-center text-gray-400 group-hover:text-gray-700 transition-colors">
+                            <button type="button" :aria-expanded="expanded.toString()" aria-label="Rincian {{ $pillar['name'] }}" class="w-10 h-10 rounded-full bg-white shadow flex items-center justify-center text-gray-400 group-hover:text-gray-700 transition-colors">
                                 <svg class="w-6 h-6 transform transition-transform duration-300" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                             </button>
                         </div>

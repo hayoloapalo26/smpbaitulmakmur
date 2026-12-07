@@ -32,7 +32,7 @@ class StaffPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('filament.logo'))
             ->brandLogoHeight('auto')
             ->colors([
-                'primary' => '#FF8200', // Sunset Orange
+                'primary' => '#ED6926',
                 'success' => '#16a34a', // Green
                 'warning' => '#ffbb88', // Peach
                 'info' => '#3B82F6', // Sky Blue
