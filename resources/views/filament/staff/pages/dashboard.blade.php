@@ -112,7 +112,11 @@
                     @endphp
                     
                     <div class="mb-6 flex items-center gap-3 sm:gap-4">
-                        <img src="{{ filament()->getUserAvatarUrl(auth()->user()) }}" alt="" class="bmos-dashboard-avatar" />
+                        @if ($avatarUrl = auth()->user()->getFilamentAvatarUrl())
+                            <img src="{{ $avatarUrl }}" alt="" class="bmos-dashboard-avatar" />
+                        @else
+                            <span class="bmos-dashboard-avatar" aria-hidden="true">{{ str($displayName)->initials(true)->take(2) }}</span>
+                        @endif
                         <div class="bmos-dashboard-user min-w-0">
                             <p class="bmos-dashboard-date">{{ now()->translatedFormat('l, d F Y') }}</p>
                             <h2 class="font-bold text-white">Selamat {{ $waktu }}, {{ $displayName }}!</h2>
@@ -208,36 +212,35 @@
                         </div>
                     @endif
                     
-                    {{-- TOTAL SISWA & GURU (Inside Terracotta) --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 {{ auth()->user()->hasAnyRole(['kepala_sekolah', 'superadmin']) ? 'lg:grid-cols-3' : '' }} gap-4 mb-6">
-                        <a href="{{ \App\Filament\Staff\Resources\StudentResource::getUrl() }}" class="bg-black/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4 flex-1 shadow-sm hover:bg-black/20 transition-all cursor-pointer group">
-                            <div class="p-3 rounded-full shadow-md bg-white text-[#D84315] group-hover:scale-110 transition-transform">
-                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <div class="bmos-dashboard-links">
+                        <a href="{{ \App\Filament\Staff\Resources\StudentResource::getUrl() }}" class="bmos-dashboard-link">
+                            <div class="bmos-dashboard-link-icon">
+                                <x-filament::icon icon="heroicon-o-users" />
                             </div>
                             <div>
-                                <p class="text-[11px] uppercase tracking-wider font-extrabold text-white/80">Total Siswa Aktif</p>
-                                <p class="text-3xl font-black text-white drop-shadow-sm">{{ $this->studentCount }}</p>
+                                <p class="bmos-dashboard-link-label">Total Siswa Aktif</p>
+                                <p class="bmos-dashboard-link-value">{{ $this->studentCount }}</p>
                             </div>
                         </a>
                         
-                        <a href="{{ class_exists(\App\Filament\Staff\Resources\TeacherProfileResource::class) ? \App\Filament\Staff\Resources\TeacherProfileResource::getUrl() : '#' }}" class="bg-black/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4 flex-1 shadow-sm hover:bg-black/20 transition-all cursor-pointer group">
-                            <div class="p-3 rounded-full shadow-md bg-white text-[#D84315] group-hover:scale-110 transition-transform">
-                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        <a href="{{ class_exists(\App\Filament\Staff\Resources\TeacherProfileResource::class) ? \App\Filament\Staff\Resources\TeacherProfileResource::getUrl() : '#' }}" class="bmos-dashboard-link">
+                            <div class="bmos-dashboard-link-icon">
+                                <x-filament::icon icon="heroicon-o-identification" />
                             </div>
                             <div>
-                                <p class="text-[11px] uppercase tracking-wider font-extrabold text-white/80">Total Guru Pengajar</p>
-                                <p class="text-3xl font-black text-white drop-shadow-sm">{{ $this->teacherCount }}</p>
+                                <p class="bmos-dashboard-link-label">Total Guru Pengajar</p>
+                                <p class="bmos-dashboard-link-value">{{ $this->teacherCount }}</p>
                             </div>
                         </a>
 
                         @if(auth()->user()->hasAnyRole(['kepala_sekolah', 'superadmin']))
-                            <a href="{{ \App\Filament\Staff\Pages\KetercapaianProfilLulusan::getUrl() }}" class="bg-black/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4 flex-1 shadow-sm hover:bg-black/20 transition-all cursor-pointer group">
-                                <div class="p-3 rounded-full shadow-md bg-white text-[#D84315] group-hover:scale-110 transition-transform flex items-center justify-center">
-                                    <x-filament::icon icon="heroicon-o-academic-cap" class="h-7 w-7" />
+                            <a href="{{ \App\Filament\Staff\Pages\KetercapaianProfilLulusan::getUrl() }}" class="bmos-dashboard-link">
+                                <div class="bmos-dashboard-link-icon">
+                                    <x-filament::icon icon="heroicon-o-academic-cap" />
                                 </div>
                                 <div>
-                                    <p class="text-[11px] uppercase tracking-wider font-extrabold text-white/80">Profil Lulusan</p>
-                                    <p class="text-xs font-bold text-amber-200 drop-shadow-sm flex items-center gap-1">Evaluasi 3 Aspek <span>&rarr;</span></p>
+                                    <p class="bmos-dashboard-link-label">Profil Lulusan</p>
+                                    <p class="text-sm font-semibold">Evaluasi 3 Aspek <span aria-hidden="true">&rarr;</span></p>
                                 </div>
                             </a>
                         @endif
@@ -339,18 +342,18 @@
                 {{-- Compact Button Good News --}}
                 <button type="button"
                         @click="activeNews = (activeNews === 'good' ? null : 'good')"
-                        class="w-full bg-gradient-to-r from-emerald-500 to-green-600 rounded-2xl p-4 shadow-sm hover:shadow-md border border-green-400/50 text-white flex items-center justify-between transition-all group cursor-pointer hover:-translate-y-0.5"
-                        :class="activeNews === 'good' ? 'ring-2 ring-emerald-300 ring-offset-2 dark:ring-offset-gray-900 shadow-md' : ''">
+                        class="bmos-news-card bmos-news-card-positive"
+                        :aria-expanded="(activeNews === 'good').toString()"
+                        aria-controls="bmos-good-news">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0 border border-white/20">
+                        <div class="bmos-news-icon">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
                         <div class="text-left">
-                            <span class="text-base font-black tracking-wide drop-shadow-sm block">Good News</span>
-                            <span class="text-[11px] text-green-100 font-medium" x-text="activeNews === 'good' ? 'Klik untuk menutup rangkuman' : 'Klik untuk melihat rangkuman'"></span>
+                            <span class="text-sm font-bold">Good News</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs font-bold bg-white/20 group-hover:bg-white/30 px-3 py-1.5 rounded-xl transition-colors">
+                    <div class="bmos-news-action">
                         <span x-text="activeNews === 'good' ? 'Tutup' : 'Lihat'"></span>
                         <svg class="w-4 h-4 transform transition-transform duration-200" :class="activeNews === 'good' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                     </div>
@@ -359,18 +362,18 @@
                 {{-- Compact Button Bad News --}}
                 <button type="button"
                         @click="activeNews = (activeNews === 'bad' ? null : 'bad')"
-                        class="w-full bg-gradient-to-r from-rose-500 to-red-600 rounded-2xl p-4 shadow-sm hover:shadow-md border border-red-400/50 text-white flex items-center justify-between transition-all group cursor-pointer hover:-translate-y-0.5"
-                        :class="activeNews === 'bad' ? 'ring-2 ring-rose-300 ring-offset-2 dark:ring-offset-gray-900 shadow-md' : ''">
+                        class="bmos-news-card bmos-news-card-attention"
+                        :aria-expanded="(activeNews === 'bad').toString()"
+                        aria-controls="bmos-bad-news">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0 border border-white/20">
+                        <div class="bmos-news-icon">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                         </div>
                         <div class="text-left">
-                            <span class="text-base font-black tracking-wide drop-shadow-sm block">Bad News</span>
-                            <span class="text-[11px] text-red-100 font-medium" x-text="activeNews === 'bad' ? 'Klik untuk menutup rangkuman' : 'Klik untuk melihat rangkuman'"></span>
+                            <span class="text-sm font-bold">Bad News</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs font-bold bg-white/20 group-hover:bg-white/30 px-3 py-1.5 rounded-xl transition-colors">
+                    <div class="bmos-news-action">
                         <span x-text="activeNews === 'bad' ? 'Tutup' : 'Lihat'"></span>
                         <svg class="w-4 h-4 transform transition-transform duration-200" :class="activeNews === 'bad' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                     </div>
@@ -381,21 +384,21 @@
                 @php
                     $top = collect($this->topTeachers)->first();
                 @endphp
-                <a href="{{ \App\Filament\Staff\Pages\TeacherPerformanceDashboard::getUrl() }}" class="w-full bg-gradient-to-r from-yellow-400 to-amber-500 rounded-2xl p-4 shadow-sm hover:shadow-md border border-yellow-300 flex items-center justify-between group hover:-translate-y-0.5 transition-all cursor-pointer">
+                <a href="{{ \App\Filament\Staff\Pages\TeacherPerformanceDashboard::getUrl() }}" class="bmos-news-card bmos-news-card-ranking">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-white/30 flex items-center justify-center shrink-0 border border-white/40">
-                            <span class="text-base">👑</span>
+                        <div class="bmos-news-icon">
+                            <x-filament::icon icon="heroicon-o-trophy" class="h-5 w-5" />
                         </div>
                         <div class="min-w-0 text-left">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-black uppercase text-yellow-900 tracking-wider">Top 1 Kinerja Guru</span>
+                                <span class="bmos-news-label">Top 1 Kinerja Guru</span>
                             </div>
-                            <h4 class="text-sm font-black text-yellow-950 truncate leading-tight">
+                            <p class="text-sm font-bold truncate leading-tight">
                                 {{ $top ? $top->teacher->name : 'Belum Ada Data' }}
-                            </h4>
+                            </p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1 text-xs font-bold text-yellow-950 bg-white/30 group-hover:bg-white/50 px-3 py-1.5 rounded-xl shrink-0 transition-colors">
+                    <div class="bmos-news-action">
                         <span>Detail</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                     </div>
@@ -404,7 +407,7 @@
             </div>
 
             {{-- PANEL PENJELASAN GOOD NEWS (Muncul saat diklik) --}}
-            <div x-show="activeNews === 'good'" x-collapse x-cloak>
+            <div id="bmos-good-news" x-show="activeNews === 'good'" x-collapse x-cloak>
                 <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-3xl p-6 shadow-xl border border-green-400/50 text-white relative">
                     <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/20">
                         <div class="flex items-center gap-3">
@@ -428,7 +431,7 @@
             </div>
 
             {{-- PANEL PENJELASAN BAD NEWS (Muncul saat diklik) --}}
-            <div x-show="activeNews === 'bad'" x-collapse x-cloak>
+            <div id="bmos-bad-news" x-show="activeNews === 'bad'" x-collapse x-cloak>
                 <div class="bg-gradient-to-br from-rose-500 to-red-600 rounded-3xl p-6 shadow-xl border border-red-400/50 text-white relative">
                     <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/20">
                         <div class="flex items-center gap-3">

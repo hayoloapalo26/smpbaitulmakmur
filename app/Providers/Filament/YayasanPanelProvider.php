@@ -31,6 +31,7 @@ class YayasanPanelProvider extends PanelProvider
             ->brandName('Sistem Informasi Baitul Makmur')
             ->brandLogo(fn () => view('filament.logo'))
             ->brandLogoHeight('auto')
+            ->font('Plus Jakarta Sans', provider: \Filament\FontProviders\LocalFontProvider::class)
             ->colors([
                 'primary' => '#FF8200', // Sunset Orange
                 'success' => '#16a34a', // Green

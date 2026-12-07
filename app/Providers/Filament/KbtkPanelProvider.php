@@ -30,6 +30,7 @@ class KbtkPanelProvider extends PanelProvider
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
             ->brandName('KB/TK Baitul Makmur')
             ->brandLogoHeight('auto')
+            ->font('Plus Jakarta Sans', provider: \Filament\FontProviders\LocalFontProvider::class)
             ->colors([
                 'primary' => '#06b6d4', // Cyan/Sky Blue
                 'success' => '#10b981', // Emerald

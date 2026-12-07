@@ -10,12 +10,8 @@
     <meta name="theme-color" content="#FF8200">
     <title>{{ $title ?? 'Sistem Informasi Manajemen Sekolah — Portal Baitul Makmur' }}</title>
 
-    <!-- Fonts: Plus Jakarta Sans (Sesuai Branding Utama Sistem) -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }

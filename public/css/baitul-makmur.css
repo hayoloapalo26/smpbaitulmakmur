@@ -1,4 +1,13 @@
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../fonts/plus-jakarta-sans/plus-jakarta-sans.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 :root {
+    --bmos-font: "Plus Jakarta Sans", system-ui, sans-serif;
     --bmos-orange: #ff8200;
     --bmos-orange-ink: #9a3412;
     --bmos-background: #f8f7f4;
@@ -21,7 +30,13 @@
     --bmos-shadow: none;
 }
 
-.fi-body {
+body.fi-body,
+body.bmos-portal {
+    background-color: var(--bmos-background);
+    font-family: var(--bmos-font);
+}
+
+.dark body.fi-body {
     background-color: var(--bmos-background);
 }
 
@@ -73,7 +88,7 @@
 }
 
 .bmos-brand-name strong {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 750;
     letter-spacing: -0.015em;
 }
@@ -81,7 +96,7 @@
 .bmos-brand-name small {
     margin-top: 0.125rem;
     color: var(--bmos-muted);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: normal;
 }
@@ -130,6 +145,14 @@ aside.fi-sidebar .fi-sidebar-group .fi-sidebar-group-label .fi-sidebar-group-lab
     gap: 0.625rem;
 }
 
+.fi-sidebar .fi-sidebar-item-label {
+    font-weight: 550;
+}
+
+.fi-sidebar .fi-active > .fi-sidebar-item-button .fi-sidebar-item-label {
+    font-weight: 750;
+}
+
 .fi-sidebar .fi-sidebar-item-icon {
     width: 1.125rem;
     height: 1.125rem;
@@ -158,7 +181,8 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .fi-body .fi-header-heading {
     color: var(--bmos-text);
-    font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+    font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem);
+    font-weight: 780;
     line-height: 1.2;
     letter-spacing: -0.03em;
     overflow-wrap: anywhere;
@@ -177,6 +201,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 .fi-body .fi-ta-header-cell-label {
     font-size: 0.8125rem;
     font-weight: 700;
+}
+
+.fi-body .fi-ta-header-cell {
+    background-color: var(--bmos-hover);
 }
 
 .fi-body .fi-ta-row > td {
@@ -213,7 +241,7 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     overflow: hidden;
     padding: var(--login-padding);
     border-radius: 1.1875rem 1.1875rem 0 0;
-    background: linear-gradient(150deg, #a13710, #7c2d12);
+    background: linear-gradient(150deg, #28221e 24%, #35241d 60%, #913612);
     color: #fff;
 }
 
@@ -251,7 +279,7 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     max-width: 16ch;
     margin-top: 0.375rem;
     font-size: clamp(1.375rem, 4.5vw, 2.5rem);
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: -0.035em;
     line-height: 1.125;
 }
@@ -347,10 +375,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .bmos-dashboard-header {
     padding: clamp(1rem, 2.4vw, 2rem);
-    border: 1px solid #9a3412;
+    border: 1px solid #4b3c32;
     border-top: 0.1875rem solid var(--bmos-orange);
     border-radius: 1rem;
-    background: linear-gradient(135deg, #9a3412, #783419);
+    background: linear-gradient(125deg, #28221e 25%, #352920 68%, #543322);
     box-shadow: var(--bmos-shadow);
     color: #fff;
 }
@@ -368,11 +396,17 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-dashboard-avatar {
+    display: grid;
+    place-items: center;
     width: clamp(2.75rem, 5vw, 4rem);
     aspect-ratio: 1;
     flex: none;
-    border: 2px solid rgb(255 255 255 / 35%);
+    border: 1px solid rgb(255 187 136 / 40%);
     border-radius: 50%;
+    background-color: #63351f;
+    color: #ffdabf;
+    font-size: 1rem;
+    font-weight: 750;
     object-fit: cover;
 }
 
@@ -388,9 +422,64 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-dashboard-user h2 {
-    font-size: clamp(1.25rem, 1.05rem + 1.15vw, 2rem);
+    font-size: clamp(1.375rem, 1rem + 1.55vw, 2.25rem);
+    font-weight: 780;
     letter-spacing: -0.025em;
     line-height: 1.2;
+}
+
+.bmos-dashboard-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.bmos-dashboard-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 0.75rem;
+    background: rgb(255 255 255 / 5%);
+    color: #fff;
+}
+
+.bmos-dashboard-link:hover {
+    border-color: rgb(255 187 136 / 58%);
+    background: rgb(255 255 255 / 10%);
+}
+
+.bmos-dashboard-link-icon {
+    display: grid;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    flex: none;
+    place-items: center;
+    border: 1px solid rgb(255 187 136 / 35%);
+    border-radius: 0.625rem;
+    background-color: #533221;
+    color: #ffbd8c;
+}
+
+.bmos-dashboard-link-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.bmos-dashboard-link-label {
+    color: #f0ddcd;
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.bmos-dashboard-link-value {
+    margin-top: 0.125rem;
+    font-size: 1.5rem;
+    font-weight: 780;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
 }
 
 .bmos-dashboard-summary {
@@ -399,16 +488,16 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     justify-items: center;
     gap: 0.75rem;
     padding: 1.25rem;
-    border: 1px solid rgb(255 255 255 / 22%);
+    border: 1px solid rgb(255 187 136 / 40%);
     border-radius: 0.875rem;
-    background: rgb(255 255 255 / 8%);
+    background: rgb(255 130 0 / 13%);
     color: #fff;
     text-align: center;
     cursor: pointer;
 }
 
 .bmos-dashboard-summary:hover {
-    background: rgb(255 255 255 / 14%);
+    background: rgb(255 130 0 / 20%);
 }
 
 .fi-body .bmos-dashboard-header :focus-visible {
@@ -432,6 +521,73 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     width: 100%;
     height: 100%;
     transform: rotate(-90deg);
+}
+
+.bmos-news-card {
+    --news-accent: #a03914;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.875rem;
+    border: 1px solid var(--bmos-line);
+    border-radius: var(--bmos-radius);
+    background: var(--bmos-surface);
+    color: var(--bmos-text);
+    box-shadow: var(--bmos-shadow);
+    cursor: pointer;
+}
+
+.bmos-news-card-positive {
+    --news-accent: #047857;
+}
+
+.bmos-news-card-attention {
+    --news-accent: #be123c;
+}
+
+.dark .bmos-news-card {
+    --news-accent: #ffbb88;
+}
+
+.dark .bmos-news-card-positive {
+    --news-accent: #6ee7b7;
+}
+
+.dark .bmos-news-card-attention {
+    --news-accent: #fda4af;
+}
+
+.bmos-news-card:is(:hover, [aria-expanded="true"]) {
+    border-color: var(--news-accent);
+}
+
+.bmos-news-icon {
+    display: grid;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    flex: none;
+    place-items: center;
+    border-radius: 0.625rem;
+    background-color: color-mix(in srgb, var(--news-accent) 11%, var(--bmos-surface));
+    color: var(--news-accent);
+}
+
+.bmos-news-label {
+    color: var(--bmos-muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+.bmos-news-action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--news-accent);
+    font-size: 0.75rem;
+    font-weight: 750;
 }
 
 .bmos-portal {
@@ -517,6 +673,7 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-student-hero {
+    border-top: 0.1875rem solid var(--bmos-orange);
     border-radius: var(--bmos-radius);
     background: linear-gradient(135deg, #065f46, #115e59);
     box-shadow: var(--bmos-shadow);
