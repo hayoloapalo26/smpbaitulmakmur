@@ -308,7 +308,7 @@ class TeacherLeaveRequestResource extends Resource
                         Infolists\Components\TextEntry::make('wakakurApprover.name')
                             ->label('Di-ACC Oleh (Waka Kurikulum)')
                             ->placeholder('Belum di-ACC')
-                            ->icon('heroicon-o-user-check'),
+                            ->icon('heroicon-o-check-badge'),
                         Infolists\Components\TextEntry::make('wakakur_approved_at')
                             ->label('Waktu di-ACC')
                             ->dateTime('d F Y - H:i WIB')

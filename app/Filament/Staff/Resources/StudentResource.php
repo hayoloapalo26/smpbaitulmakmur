@@ -521,7 +521,7 @@ class StudentResource extends Resource
                         return $record->parentUsers()->exists() ? 'info' : 'gray';
                     })
                     ->icon(function (Student $record): string {
-                        return $record->parentUsers()->exists() ? 'heroicon-m-user-check' : 'heroicon-m-user-minus';
+                        return $record->parentUsers()->exists() ? 'heroicon-m-check-badge' : 'heroicon-m-user-minus';
                     })
                     ->toggleable(isToggledHiddenByDefault: false),
             ])

@@ -5,9 +5,6 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #475569; }
-        
-        /* Robust Header Gradient */
-        .bmos-dashboard-header { background: linear-gradient(135deg, #FF8200 0%, #D84315 100%); }
     </style>
 
     @if($this->upcomingSchedules->count() > 0)
@@ -93,18 +90,9 @@
     @if(count($this->pillarsData) > 0 || auth()->user()->hasAnyRole(['kepala_sekolah', 'superadmin', 'yayasan']))
     <div class="space-y-8" wire:poll.60s>
 
-                        {{-- 1. HEADER & LEGEND CARD (with AlpineJS state for expanding summary) --}}
-        <div x-data="{ showSummary: false }" class="relative overflow-hidden rounded-3xl bmos-dashboard-header p-4 sm:p-6 md:p-8 text-white shadow-xl">
-            <!-- Decorative SVG -->
-            <div class="absolute -right-20 -top-20 opacity-20 pointer-events-none">
-                <svg width="300" height="300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="10"/><circle cx="50" cy="50" r="20" fill="currentColor"/></svg>
-            </div>
-            <div class="absolute -left-10 -bottom-10 opacity-10 pointer-events-none">
-                <svg width="200" height="200" viewBox="0 0 100 100"><rect width="80" height="80" x="10" y="10" fill="currentColor" rx="20" transform="rotate(45 50 50)"/></svg>
-            </div>
-            
-            <div class="relative z-10 flex flex-col lg:flex-row gap-8 justify-between">
-                <div class="flex-1">
+        <div x-data="{ showSummary: false }" class="bmos-dashboard-header">
+            <div class="bmos-dashboard-layout">
+                <div class="min-w-0 flex-1">
                     @php
                         $hour = now()->format('H');
                         if ($hour >= 0 && $hour < 11) {
@@ -123,11 +111,11 @@
                         }
                     @endphp
                     
-                    <div class="flex items-center gap-5 mb-6">
-                        <img src="{{ filament()->getUserAvatarUrl(auth()->user()) }}" alt="Avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-4 border-white/30 shadow-md shrink-0" />
-                        <div>
-                            <div class="text-lg font-bold mb-1 uppercase tracking-widest drop-shadow-md" style="color: #F4EEDC;">Dashboard Utama</div>
-                            <h2 class="text-3xl font-bold text-white drop-shadow-md leading-tight">Selamat {{ $waktu }}, {{ $displayName }}!</h2>
+                    <div class="mb-6 flex items-center gap-3 sm:gap-4">
+                        <img src="{{ filament()->getUserAvatarUrl(auth()->user()) }}" alt="" class="bmos-dashboard-avatar" />
+                        <div class="bmos-dashboard-user min-w-0">
+                            <p class="bmos-dashboard-date">{{ now()->translatedFormat('l, d F Y') }}</p>
+                            <h2 class="font-bold text-white">Selamat {{ $waktu }}, {{ $displayName }}!</h2>
 
                             {{-- STATUS PIKET HARI INI & ROLE BADGES --}}
                             <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -244,8 +232,8 @@
 
                         @if(auth()->user()->hasAnyRole(['kepala_sekolah', 'superadmin']))
                             <a href="{{ \App\Filament\Staff\Pages\KetercapaianProfilLulusan::getUrl() }}" class="bg-black/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4 flex-1 shadow-sm hover:bg-black/20 transition-all cursor-pointer group">
-                                <div class="p-3 rounded-full shadow-md bg-white text-[#D84315] group-hover:scale-110 transition-transform flex items-center justify-center w-13 h-13">
-                                    <span class="text-2xl">🎓</span>
+                                <div class="p-3 rounded-full shadow-md bg-white text-[#D84315] group-hover:scale-110 transition-transform flex items-center justify-center">
+                                    <x-filament::icon icon="heroicon-o-academic-cap" class="h-7 w-7" />
                                 </div>
                                 <div>
                                     <p class="text-[11px] uppercase tracking-wider font-extrabold text-white/80">Profil Lulusan</p>
@@ -298,31 +286,27 @@
                     $circumference = 2 * pi() * $radius;
                     $offset = $circumference - ($percentageOverall / 100) * $circumference;
                 @endphp
-                <div class="flex flex-col items-center justify-start self-start md:sticky md:top-8 w-full lg:w-auto lg:min-w-[320px]">
-                    <!-- The Clickable Indicator -->
-                    <div @click="showSummary = !showSummary" class="flex flex-col items-center justify-center bg-black/10 hover:bg-black/20 transition-all cursor-pointer backdrop-blur-xl p-5 sm:p-6 md:p-8 rounded-3xl border border-white/10 shadow-2xl w-full group">
-                        <p class="text-xl font-black mb-4 tracking-wider uppercase text-center drop-shadow-md text-white/90 group-hover:text-white transition-colors">
-                            Ketercapaian<br>Global
-                        </p>
-                        <div class="relative w-48 h-48 flex items-center justify-center drop-shadow-2xl my-2 group-hover:scale-105 transition-transform">
-                            <!-- Background Circle -->
-                            <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 160 160">
-                                <circle cx="80" cy="80" r="65" stroke="rgba(255,255,255,0.1)" stroke-width="14" fill="none" />
-                                <!-- Progress Circle -->
-                                <circle cx="80" cy="80" r="65" stroke="#ffffff" stroke-width="14" fill="none" stroke-dasharray="{{ $circumference }}" stroke-dashoffset="{{ $offset }}" stroke-linecap="round" class="transition-all duration-1000 ease-out drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]" />
+                <div class="min-w-0">
+                    <button type="button" @click="showSummary = !showSummary" :aria-expanded="showSummary.toString()" aria-controls="bmos-dashboard-analysis" class="bmos-dashboard-summary">
+                        <span class="text-sm font-bold">Ketercapaian Global</span>
+                        <span class="bmos-dashboard-ring">
+                            <svg viewBox="0 0 160 160" aria-hidden="true">
+                                <circle cx="80" cy="80" r="65" stroke="rgba(255,255,255,0.2)" stroke-width="10" fill="none" />
+                                <circle cx="80" cy="80" r="65" stroke="#ffbb88" stroke-width="10" fill="none" stroke-dasharray="{{ $circumference }}" stroke-dashoffset="{{ $offset }}" stroke-linecap="round" />
                             </svg>
-                            <span class="text-6xl font-black text-white drop-shadow-lg">{{ $percentageOverall }}%</span>
-                        </div>
-                        <p class="mt-6 text-sm font-bold bg-white text-[#D84315] px-6 py-2.5 rounded-full shadow-md uppercase tracking-wider">{{ $totalSelesai }} / {{ $totalSemua }} Tugas Tuntas</p>
-                        
-                        <div class="mt-4 text-xs font-bold text-white/80 hover:text-white transition-colors flex items-center gap-1">
-                            Klik untuk detail analisis 
-                            <svg class="w-3 h-3 transform transition-transform" :class="showSummary ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </div>
-                    </div>
+                            {{ $percentageOverall }}%
+                        </span>
+                        <span class="text-sm font-semibold">{{ $totalSelesai }} dari {{ $totalSemua }} tugas tuntas</span>
+                        <span class="flex items-center gap-1 text-xs font-semibold">
+                            Detail analisis
+                            <span :class="{ 'rotate-180': showSummary }" aria-hidden="true">
+                                <x-filament::icon icon="heroicon-m-chevron-down" class="h-4 w-4" />
+                            </span>
+                        </span>
+                    </button>
 
                     {{-- HIDDEN SUMMARY SECTION (Tied to the indicator) --}}
-                    <div x-show="showSummary" x-collapse x-cloak class="mt-4 w-full">
+                    <div id="bmos-dashboard-analysis" x-show="showSummary" x-collapse x-cloak class="mt-3 w-full">
                         <div class="bg-black/30 backdrop-blur-md rounded-2xl p-5 border border-white/10 shadow-inner">
                             <div class="flex items-center gap-3 mb-3">
                                 <div class="p-1.5 rounded-lg shadow-sm" style="background-color: #ffbb88; color: #34332E;">

@@ -1,18 +1,11 @@
 <div class="max-w-7xl mx-auto py-4 sm:py-7 px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-7">
 
     <!-- 1. TOP GREETING & CONTROL BAR (CHILD SWITCHER & DATE PICKER) -->
-    <div class="bg-white/95 backdrop-blur-md p-4 sm:p-6 shadow-sm rounded-2xl sm:rounded-3xl border border-orange-100/90 relative overflow-hidden">
-        <!-- Subtle Decorative Gradient Glow -->
-        <div class="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-orange-100/50 via-amber-50/30 to-transparent rounded-full -mr-16 -mt-16 pointer-events-none"></div>
-
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+    <div class="bmos-portal-intro p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
             <!-- Greeting & Title -->
             <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-2 mb-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-orange-50 to-amber-50 text-[#D84315] border border-orange-200/80 text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-[#FF8200] animate-pulse"></span>
-                        Monitoring Orang Tua
-                    </span>
                     <span wire:loading class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                         <svg class="animate-spin h-3 w-3 text-emerald-600" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -22,11 +15,11 @@
                     </span>
                 </div>
 
-                <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                    Assalamu'alaikum, <span class="text-[#D84315]">{{ auth()->user()->name ?? 'Bapak/Ibu Wali Murid' }}</span>
+                <h1 class="bmos-portal-greeting font-extrabold text-slate-900 tracking-tight leading-snug">
+                    Assalamu'alaikum, {{ auth()->user()->name ?? 'Bapak/Ibu Wali Murid' }}
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                    Pantau kehadiran sekolah, ibadah sholat berjamaah, presensi mapel, karakter, nilai harian, dan capaian Al-Qur'an ananda secara real-time.
+                    Pantau kehadiran, nilai, karakter, dan capaian Al-Qur'an ananda.
                 </p>
             </div>
 
@@ -62,14 +55,16 @@
                     <button
                         type="button"
                         wire:click="setDateToday"
-                        class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg transition cursor-pointer {{ $selectedDate === \Carbon\Carbon::today()->toDateString() ? 'bg-gradient-to-r from-[#FF8200] to-[#D84315] text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}"
+                        aria-pressed="{{ $selectedDate === \Carbon\Carbon::today()->toDateString() ? 'true' : 'false' }}"
+                        class="bmos-portal-date-button flex-1 sm:flex-initial"
                     >
                         Hari Ini
                     </button>
                     <button
                         type="button"
                         wire:click="setDateYesterday"
-                        class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg transition cursor-pointer {{ $selectedDate === \Carbon\Carbon::yesterday()->toDateString() ? 'bg-gradient-to-r from-[#FF8200] to-[#D84315] text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}"
+                        aria-pressed="{{ $selectedDate === \Carbon\Carbon::yesterday()->toDateString() ? 'true' : 'false' }}"
+                        class="bmos-portal-date-button flex-1 sm:flex-initial"
                     >
                         Kemarin
                     </button>

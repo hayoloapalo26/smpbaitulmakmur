@@ -70,7 +70,7 @@ class WhatsAppContactAdminTest extends TestCase
     public function test_login_page_renders_whatsapp_admin_contact_action(): void
     {
         Livewire::test(CustomLogin::class)
-            ->assertSee('Kendala / Tanya Admin? Chat WhatsApp (082322672548)')
+            ->assertSee('WhatsApp Admin · 082322672548')
             ->assertSee('https://wa.me/6282322672548');
     }
 }

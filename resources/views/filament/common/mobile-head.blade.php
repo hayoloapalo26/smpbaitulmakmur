@@ -1,5 +1,5 @@
 {{-- Mobile Meta & Responsive Optimization for Android & iOS --}}
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -63,7 +63,7 @@
     /* ========================================================
        MOBILE PHONE SPECIFIC RULES (< 768px)
        ======================================================== */
-    @media (max-width: 768px) {
+    @media (width < 768px) {
         /* 1. Prevent iOS Safari auto-zoom on input focus */
         input[type="text"],
         input[type="search"],
@@ -143,7 +143,7 @@
     /* ========================================================
        MOBILE DRAWER SIDEBAR (< 1024px)
        ======================================================== */
-    @media (max-width: 1024px) {
+    @media (width < 1024px) {
         aside.fi-sidebar {
             width: min(85vw, 320px) !important;
             border-radius: 0 1.5rem 1.5rem 0 !important;
@@ -158,6 +158,8 @@
         }
     }
 </style>
+
+@include('components.bmos-styles')
 
 <script>
     // iOS Safari / Mobile Dropdown Event Stabilizer
