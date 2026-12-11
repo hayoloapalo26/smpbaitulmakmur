@@ -7,7 +7,9 @@
 }
 
 :root {
-    --bmos-font: "Plus Jakarta Sans", system-ui, sans-serif;
+    --bmos-font: "Nunito", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --bmos-font-display: "Outfit", "Nunito", system-ui, sans-serif;
+    --font-sans: var(--bmos-font);
     --bmos-orange: #f58222;
     --bmos-orange-bright: #ff9538;
     --bmos-terracotta: #e45527;
@@ -36,10 +38,24 @@
     --bmos-shadow: none;
 }
 
+html,
 body.fi-body,
 body.bmos-portal {
     background-color: var(--bmos-background);
     font-family: var(--bmos-font);
+    letter-spacing: 0.005em;
+}
+
+.fi-body :is(h1, h2, h3, h4, .fi-header-heading, .fi-simple-header-heading),
+.bmos-portal :is(h1, h2, h3, h4),
+.bmos-login-title,
+.bmos-portal-greeting,
+.bmos-dashboard-user h2,
+.bmos-dashboard-link-value,
+.bmos-dashboard-ring,
+.bmos-brand-name strong {
+    font-family: var(--bmos-font-display);
+    letter-spacing: -0.015em;
 }
 
 body.fi-body:has(.bmos-login) {

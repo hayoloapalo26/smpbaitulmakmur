@@ -39,7 +39,7 @@ class StaffPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
             ])
             ->sidebarCollapsibleOnDesktop()
-            ->font('Plus Jakarta Sans', provider: \Filament\FontProviders\LocalFontProvider::class)
+            ->font('Nunito', provider: \Filament\FontProviders\GoogleFontProvider::class)
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->discoverResources(in: app_path('Filament/Staff/Resources'), for: 'App\\Filament\\Staff\\Resources')
