@@ -9,28 +9,30 @@
 :root {
     --bmos-font: "Plus Jakarta Sans", system-ui, sans-serif;
     --bmos-orange: #f58222;
+    --bmos-orange-bright: #ff9538;
     --bmos-terracotta: #e45527;
+    --bmos-amber: #fbbf24;
     --bmos-charcoal: #38382e;
     --bmos-apricot: #ffdbb7;
-    --bmos-brand-stripe: linear-gradient(90deg, var(--bmos-terracotta), var(--bmos-orange));
-    --bmos-orange-ink: #9a3412;
-    --bmos-background: #faf7f2;
-    --bmos-surface: #fff;
-    --bmos-line: #ebdfd2;
+    --bmos-brand-stripe: linear-gradient(90deg, #e45527 0%, #f58222 55%, #fbbf24 100%);
+    --bmos-orange-ink: #c2410c;
+    --bmos-background: #fffaf4;
+    --bmos-surface: #ffffff;
+    --bmos-line: #f2dfd0;
     --bmos-text: var(--bmos-charcoal);
-    --bmos-muted: #625b51;
-    --bmos-hover: #f7f4ef;
+    --bmos-muted: #665b50;
+    --bmos-hover: #fff4ea;
     --bmos-radius: 0.875rem;
-    --bmos-shadow: 0 1px 2px rgb(52 51 46 / 5%);
+    --bmos-shadow: 0 2px 8px rgb(237 105 38 / 6%), 0 1px 2px rgb(52 51 46 / 5%);
 }
 
 .dark {
-    --bmos-background: #181816;
-    --bmos-surface: #23221f;
-    --bmos-line: #3c3933;
+    --bmos-background: #181614;
+    --bmos-surface: #23201d;
+    --bmos-line: #3f3831;
     --bmos-text: #faf4e8;
-    --bmos-muted: #c7bfb0;
-    --bmos-hover: #302d27;
+    --bmos-muted: #cdc2b2;
+    --bmos-hover: #322c26;
     --bmos-shadow: none;
 }
 
@@ -38,6 +40,18 @@ body.fi-body,
 body.bmos-portal {
     background-color: var(--bmos-background);
     font-family: var(--bmos-font);
+}
+
+body.fi-body:has(.bmos-login) {
+    background: radial-gradient(circle at 12% 15%, rgb(245 130 34 / 13%), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgb(251 191 36 / 13%), transparent 42%),
+        var(--bmos-background);
+}
+
+.dark body.fi-body:has(.bmos-login) {
+    background: radial-gradient(circle at 12% 15%, rgb(245 130 34 / 14%), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgb(228 85 39 / 12%), transparent 42%),
+        var(--bmos-background);
 }
 
 .dark body.fi-body {
@@ -113,7 +127,9 @@ body.bmos-portal {
 }
 
 .fi-body .fi-topbar > nav {
-    border-top: 2px solid var(--bmos-orange);
+    border-top: 3px solid transparent;
+    background: linear-gradient(var(--bmos-surface), var(--bmos-surface)) padding-box,
+        var(--bmos-brand-stripe) border-box;
 }
 
 .fi-body aside.fi-sidebar {
@@ -183,8 +199,8 @@ aside.fi-sidebar .fi-sidebar-item > .fi-sidebar-item-button[href]:hover {
 aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
     border: 0 !important;
     border-radius: 0.5rem !important;
-    background: rgb(var(--primary-500, 255 130 0) / 13%) !important;
-    box-shadow: inset 0.1875rem 0 rgb(var(--primary-500, 255 130 0)) !important;
+    background: linear-gradient(90deg, rgb(245 130 34 / 17%), rgb(251 191 36 / 8%)) !important;
+    box-shadow: inset 0.25rem 0 var(--bmos-orange) !important;
 }
 
 aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
@@ -257,8 +273,9 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     overflow: hidden;
     padding: var(--login-padding);
     border-radius: 1.1875rem 1.1875rem 0 0;
-    background: radial-gradient(ellipse at 100% 0%, #b94016, transparent 64%),
-        linear-gradient(155deg, var(--bmos-charcoal), #703016 67%, #93350f);
+    background: radial-gradient(circle at 90% 10%, rgb(251 191 36 / 38%), transparent 52%),
+        radial-gradient(circle at 12% 88%, rgb(194 65 12 / 48%), transparent 55%),
+        linear-gradient(135deg, #d9481e 0%, #ed6926 52%, #f58222 100%);
     color: #fff;
 }
 
@@ -340,14 +357,14 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .bmos-login #form .fi-btn[type="submit"] {
     min-height: 2.75rem;
-    background: linear-gradient(110deg, #a43716, #b44509);
+    background: linear-gradient(105deg, #e45527 0%, #f58222 60%, #fb923c 100%);
     color: #fff;
-    box-shadow: none;
+    box-shadow: 0 8px 20px -6px rgb(237 105 38 / 55%);
     transform: none;
 }
 
 .bmos-login #form .fi-btn[type="submit"]:hover {
-    background: #872e11;
+    background: linear-gradient(105deg, #c2410c 0%, #e45527 100%);
 }
 
 .bmos-login-help {
@@ -394,12 +411,13 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .bmos-dashboard-header {
     padding: clamp(1rem, 2.4vw, 2rem);
-    border: 1px solid #4b3c32;
-    border-top: 0.1875rem solid transparent;
+    border: 1px solid rgb(245 130 34 / 35%);
+    border-top: 0.25rem solid transparent;
     border-radius: 1rem;
-    background: linear-gradient(125deg, #343329 25%, #493126 66%, #7c3517) padding-box,
+    background: radial-gradient(circle at 92% 14%, rgb(251 191 36 / 34%), transparent 46%),
+        linear-gradient(125deg, #c2410c 0%, #e45527 42%, #f58222 100%) padding-box,
         var(--bmos-brand-stripe) border-box;
-    box-shadow: var(--bmos-shadow);
+    box-shadow: 0 12px 28px -10px rgb(237 105 38 / 38%);
     color: #fff;
 }
 
@@ -421,10 +439,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     width: clamp(2.75rem, 5vw, 4rem);
     aspect-ratio: 1;
     flex: none;
-    border: 1px solid rgb(255 187 136 / 40%);
+    border: 2px solid rgb(255 255 255 / 42%);
     border-radius: 50%;
-    background-color: #63351f;
-    color: #ffdabf;
+    background-color: rgb(255 255 255 / 18%);
+    color: #fff;
     font-size: 1rem;
     font-weight: 750;
     object-fit: cover;
@@ -432,7 +450,7 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .bmos-dashboard-date {
     margin-bottom: 0.25rem;
-    color: #ffdabf;
+    color: #ffedd5;
     font-size: 0.8125rem;
     font-weight: 600;
 }
@@ -460,15 +478,16 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     align-items: center;
     gap: 0.75rem;
     padding: 0.875rem;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid rgb(255 255 255 / 22%);
     border-radius: 0.75rem;
-    background: rgb(255 255 255 / 5%);
+    background: rgb(255 255 255 / 12%);
     color: #fff;
+    backdrop-filter: blur(4px);
 }
 
 .bmos-dashboard-link:hover {
-    border-color: rgb(255 187 136 / 58%);
-    background: rgb(255 255 255 / 10%);
+    border-color: rgb(255 255 255 / 55%);
+    background: rgb(255 255 255 / 20%);
 }
 
 .bmos-dashboard-link-icon {
@@ -477,10 +496,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     aspect-ratio: 1;
     flex: none;
     place-items: center;
-    border: 1px solid rgb(255 187 136 / 35%);
+    border: 1px solid rgb(255 255 255 / 32%);
     border-radius: 0.625rem;
-    background-color: #533221;
-    color: #ffbd8c;
+    background-color: rgb(255 255 255 / 18%);
+    color: #fff7ed;
 }
 
 .bmos-dashboard-link-icon svg {
@@ -508,16 +527,16 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     justify-items: center;
     gap: 0.75rem;
     padding: 1.25rem;
-    border: 1px solid rgb(255 187 136 / 40%);
+    border: 1px solid rgb(255 255 255 / 32%);
     border-radius: 0.875rem;
-    background: rgb(255 130 0 / 13%);
+    background: rgb(255 255 255 / 14%);
     color: #fff;
     text-align: center;
     cursor: pointer;
 }
 
 .bmos-dashboard-summary:hover {
-    background: rgb(255 130 0 / 20%);
+    background: rgb(255 255 255 / 22%);
 }
 
 .fi-body .bmos-dashboard-header :focus-visible {
@@ -701,10 +720,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .bmos-portal-intro {
     border: 1px solid var(--bmos-line);
-    border-inline-start: 0.1875rem solid var(--bmos-orange);
+    border-inline-start: 0.25rem solid var(--bmos-orange);
     border-radius: var(--bmos-radius);
     box-shadow: var(--bmos-shadow);
-    background: linear-gradient(120deg, var(--bmos-surface) 60%, #fff2e4);
+    background: linear-gradient(120deg, var(--bmos-surface) 48%, #ffedd5 100%);
 }
 
 .bmos-portal-greeting {
@@ -728,16 +747,18 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-portal-date-button[aria-pressed="true"] {
-    background-color: var(--bmos-orange-ink);
+    background: linear-gradient(135deg, #e45527, #f58222);
     color: #fff;
+    box-shadow: 0 2px 8px rgb(237 105 38 / 30%);
 }
 
 .bmos-portal-hero {
-    border-top: 0.1875rem solid transparent;
+    border-top: 0.25rem solid transparent;
     border-radius: var(--bmos-radius);
-    background: linear-gradient(130deg, #39352b, #633019 66%, #963c17) padding-box,
+    background: radial-gradient(circle at 88% 16%, rgb(251 191 36 / 34%), transparent 48%),
+        linear-gradient(130deg, #c2410c 0%, #e45527 45%, #f58222 100%) padding-box,
         var(--bmos-brand-stripe) border-box;
-    box-shadow: var(--bmos-shadow);
+    box-shadow: 0 12px 28px -10px rgb(237 105 38 / 35%);
 }
 
 .bmos-portal-hero-note {
