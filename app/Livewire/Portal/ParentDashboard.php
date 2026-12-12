@@ -13,6 +13,8 @@ use App\Models\StudentViolationLog;
 use App\Models\Grade;
 use App\Models\QuranAchievement;
 use App\Models\ParentDailyChecklist;
+use App\Models\DcmResponse;
+use App\Models\AspekKonseliResponse;
 use Carbon\Carbon;
 
 class ParentDashboard extends Component
@@ -33,6 +35,17 @@ class ParentDashboard extends Component
     public $evening_mengaji = false;
     public $evening_membantu_ortu = false;
     public $evening_persiapan_sekolah = false;
+
+    // DCM (Daftar Cek Masalah) - diisi siswa via akun orang tua
+    public bool $showDcmForm = false;
+    public array $dcmState = [];
+    public string $dcmUraian1 = '';
+    public string $dcmUraian2 = '';
+    public string $dcmUraian3 = '';
+
+    // Aspek Konseling (C. Aspek Konseli) - diisi siswa via akun orang tua
+    public bool $showAspekForm = false;
+    public array $aspekState = [];
 
     public function mount()
     {
@@ -104,6 +117,146 @@ class ParentDashboard extends Component
         $this->activeStudent = Student::withoutGlobalScopes()->with(['classroom.waliKelas'])->find($this->selectedStudentId);
         $this->resetChecklists();
         $this->loadTodayChecklists();
+        $this->initDcmState();
+        $this->initAspekState();
+    }
+
+    private function initDcmState(): void
+    {
+        $this->dcmState = [];
+        $this->dcmUraian1 = '';
+        $this->dcmUraian2 = '';
+        $this->dcmUraian3 = '';
+
+        if (!$this->activeStudent) {
+            return;
+        }
+
+        $existing = DcmResponse::withoutGlobalScopes()
+            ->where('student_id', $this->activeStudent->id)
+            ->latest()
+            ->first();
+
+        foreach (DcmResponse::getCategories() as $field => $cat) {
+            $this->dcmState[$field] = [];
+            $dbAnswers = $existing ? ($existing->$field ?? []) : [];
+            foreach ($cat['questions'] as $no => $text) {
+                $this->dcmState[$field][$no] = $existing
+                    ? (in_array($no, $dbAnswers) ? 'ya' : 'tidak')
+                    : null;
+            }
+        }
+
+        if ($existing) {
+            $this->dcmUraian1 = $existing->uraian_1 ?? '';
+            $this->dcmUraian2 = $existing->uraian_2 ?? '';
+            $this->dcmUraian3 = $existing->uraian_3 ?? '';
+        }
+    }
+
+    public function setDcmAnswer(string $field, int $questionNo, string $answer): void
+    {
+        if (!in_array($answer, ['ya', 'tidak'], true)) {
+            return;
+        }
+        $this->dcmState[$field][$questionNo] = $answer;
+    }
+
+    public function submitDcm(): void
+    {
+        if (!$this->activeStudent) {
+            return;
+        }
+
+        $data = [
+            'institution_id' => $this->activeStudent->institution_id ?? 2,
+            'student_id'     => $this->activeStudent->id,
+            'submitted_at'   => now(),
+            'uraian_1'       => $this->dcmUraian1,
+            'uraian_2'       => $this->dcmUraian2,
+            'uraian_3'       => $this->dcmUraian3,
+        ];
+
+        foreach ($this->dcmState as $field => $answers) {
+            $selectedNos = [];
+            foreach ((array) $answers as $no => $ans) {
+                if ($ans === 'ya') {
+                    $selectedNos[] = (int) $no;
+                }
+            }
+            $data[$field] = $selectedNos;
+        }
+
+        DcmResponse::withoutGlobalScopes()->updateOrCreate(
+            ['student_id' => $this->activeStudent->id],
+            $data
+        );
+
+        $this->showDcmForm = false;
+        session()->flash('dcm_success', 'Formulir DCM berhasil disimpan. Terima kasih!');
+    }
+
+    private function initAspekState(): void
+    {
+        $this->aspekState = [];
+        if (!$this->activeStudent) {
+            return;
+        }
+
+        $existing = AspekKonseliResponse::withoutGlobalScopes()
+            ->where('student_id', $this->activeStudent->id)
+            ->latest()
+            ->first();
+
+        foreach (AspekKonseliResponse::getCategories() as $field => $cat) {
+            $this->aspekState[$field] = [];
+            $dbAnswers = $existing ? ($existing->$field ?? []) : [];
+            foreach ($cat['questions'] as $no => $text) {
+                $this->aspekState[$field][$no] = $existing
+                    ? (in_array($no, $dbAnswers) ? 'ya' : 'tidak')
+                    : null;
+            }
+        }
+    }
+
+    public function setAspekAnswer(string $field, int $questionNo, string $answer): void
+    {
+        if (!in_array($answer, ['ya', 'tidak'], true)) {
+            return;
+        }
+        $this->aspekState[$field][$questionNo] = $answer;
+    }
+
+    public function submitAspekKonseli(): void
+    {
+        if (!$this->activeStudent) {
+            return;
+        }
+
+        $data = [
+            'institution_id' => $this->activeStudent->institution_id ?? 2,
+            'student_id'     => $this->activeStudent->id,
+            'submitted_by'   => Auth::id(),
+            'submitted_at'   => now(),
+        ];
+
+        foreach ($this->aspekState as $field => $answers) {
+            $selectedNos = [];
+            foreach ((array) $answers as $no => $ans) {
+                if ($ans === 'ya') {
+                    $selectedNos[] = (int) $no;
+                }
+            }
+            $data[$field] = $selectedNos;
+        }
+
+        AspekKonseliResponse::withoutGlobalScopes()->updateOrCreate(
+            ['student_id' => $this->activeStudent->id],
+            $data
+        );
+
+        $this->showAspekForm = false;
+        session()->flash('aspek_success', 'Formulir Aspek Konseling berhasil disimpan. Terima kasih!');
     }
 
     public function resetChecklists()
@@ -476,6 +629,10 @@ class ParentDashboard extends Component
                 'academicPct' => 0,
                 'nonAcademicPct' => 0,
                 'characterPct' => 0,
+                'dcmResponse' => null,
+                'dcmCategories' => DcmResponse::getCategories(),
+                'aspekResponse' => null,
+                'aspekCategories' => AspekKonseliResponse::getCategories(),
             ])->layout('components.layouts.app');
         }
 
@@ -509,12 +666,25 @@ class ParentDashboard extends Component
         $characterPct = $targetCharacterPoints > 0 ? ($totalCharacterPoints / $targetCharacterPoints) * 100 : 0;
         $characterPct = max(0, min($characterPct, 100));
 
+        $dcmResponse = DcmResponse::withoutGlobalScopes()
+            ->where('student_id', $this->selectedStudentId)
+            ->latest()
+            ->first();
+        $aspekResponse = AspekKonseliResponse::withoutGlobalScopes()
+            ->where('student_id', $this->selectedStudentId)
+            ->latest()
+            ->first();
+
         return view('livewire.portal.parent-dashboard', [
             'schoolScoreTotal' => $schoolScoreTotal,
             'homeScoreTotal' => $homeScoreTotal,
             'academicPct' => round($academicPct, 1),
             'nonAcademicPct' => round($nonAcademicPct, 1),
             'characterPct' => round($characterPct, 1),
+            'dcmResponse' => $dcmResponse,
+            'dcmCategories' => DcmResponse::getCategories(),
+            'aspekResponse' => $aspekResponse,
+            'aspekCategories' => AspekKonseliResponse::getCategories(),
         ])->layout('components.layouts.app');
     }
 }

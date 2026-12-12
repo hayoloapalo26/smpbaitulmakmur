@@ -1368,6 +1368,181 @@
                 </div>
             </div>
         </section>
+
+        <!-- =========================================================== -->
+        <!-- FORMULIR BK 1: DCM (Daftar Cek Masalah) - Diisi Siswa via Akun Orang Tua -->
+        <!-- =========================================================== -->
+        <section class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
+            <div class="p-4 sm:p-6 bg-gradient-to-r from-violet-700 to-indigo-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold tracking-tight">Formulir DCM — Daftar Cek Masalah (BK)</h3>
+                        <p class="text-xs text-violet-100 mt-0.5">Diisi oleh ananda ({{ $activeStudent->name }}) melalui akun orang tua · Bersifat Pribadi &amp; Rahasia</p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    wire:click="$toggle('showDcmForm')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-violet-700 hover:bg-violet-50 shadow-sm transition shrink-0 cursor-pointer"
+                >
+                    {{ $showDcmForm ? 'Tutup Formulir DCM' : ($dcmResponse ? 'Lihat / Edit DCM' : 'Isi Formulir DCM') }}
+                </button>
+            </div>
+
+            @if(session('dcm_success'))
+                <div class="mx-4 sm:mx-6 mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-semibold text-emerald-800">
+                    ✅ {{ session('dcm_success') }}
+                </div>
+            @endif
+
+            @if($dcmResponse && !$showDcmForm)
+                <div class="p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                    <div class="text-xs sm:text-sm text-slate-600">
+                        <span class="font-bold text-slate-800">Status:</span> Sudah diisi pada {{ optional($dcmResponse->submitted_at)->translatedFormat('d M Y, H:i') ?? '-' }}
+                        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800">
+                            Total "Iya": {{ $dcmResponse->total_score }} item
+                        </span>
+                    </div>
+                </div>
+            @endif
+
+            @if($showDcmForm)
+                <div class="p-4 sm:p-6 space-y-6">
+                    @foreach($dcmCategories as $field => $cat)
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between">
+                                <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">{{ $cat['label'] }}</h4>
+                                <span class="text-[11px] font-bold text-violet-700">{{ count($cat['questions']) }} Pertanyaan</span>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                @foreach($cat['questions'] as $no => $qText)
+                                    @php $ans = $dcmState[$field][$no] ?? null; @endphp
+                                    <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/60">
+                                        <span class="text-xs sm:text-sm text-slate-700">{{ $no }}. {{ $qText }}</span>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <button type="button" wire:click="setDcmAnswer('{{ $field }}', {{ $no }}, 'ya')"
+                                                class="px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer {{ $ans === 'ya' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50' }}">
+                                                Iya
+                                            </button>
+                                            <button type="button" wire:click="setDcmAnswer('{{ $field }}', {{ $no }}, 'tidak')"
+                                                class="px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer {{ $ans === 'tidak' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50' }}">
+                                                Tidak
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Masalah 1 (Opsional)</label>
+                            <textarea wire:model="dcmUraian1" rows="2" class="w-full rounded-xl border-slate-300 text-xs sm:text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Masalah 2 (Opsional)</label>
+                            <textarea wire:model="dcmUraian2" rows="2" class="w-full rounded-xl border-slate-300 text-xs sm:text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Masalah 3 (Opsional)</label>
+                            <textarea wire:model="dcmUraian3" rows="2" class="w-full rounded-xl border-slate-300 text-xs sm:text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" wire:click="submitDcm" class="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+                            Simpan Formulir DCM
+                        </button>
+                    </div>
+                </div>
+            @endif
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- FORMULIR BK 2: ASPEK KONSELING SISWA (C. ASPEK KONSELI) -->
+        <!-- =========================================================== -->
+        <section class="bg-white rounded-2xl overflow-hidden border border-orange-200/80 shadow-sm">
+            <div class="p-4 sm:p-6 bg-gradient-to-r from-[#E45527] to-[#F58222] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold tracking-tight">Formulir Aspek Konseling Siswa (BK)</h3>
+                        <p class="text-xs text-orange-50 mt-0.5">Diisi oleh ananda ({{ $activeStudent->name }}) melalui akun orang tua · Pilihan jawaban: Iya / Tidak</p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    wire:click="$toggle('showAspekForm')"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#C2410C] hover:bg-orange-50 shadow-sm transition shrink-0 cursor-pointer"
+                >
+                    {{ $showAspekForm ? 'Tutup Aspek Konseling' : ($aspekResponse ? 'Lihat / Edit Aspek Konseling' : 'Isi Aspek Konseling') }}
+                </button>
+            </div>
+
+            @if(session('aspek_success'))
+                <div class="mx-4 sm:mx-6 mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-semibold text-emerald-800">
+                    ✅ {{ session('aspek_success') }}
+                </div>
+            @endif
+
+            @if($aspekResponse && !$showAspekForm)
+                <div class="p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 bg-orange-50/40">
+                    <div class="text-xs sm:text-sm text-slate-600">
+                        <span class="font-bold text-slate-800">Status:</span> Sudah diisi pada {{ optional($aspekResponse->submitted_at)->translatedFormat('d M Y, H:i') ?? '-' }}
+                        <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800">
+                            Total "Iya": {{ $aspekResponse->total_score }} item
+                        </span>
+                    </div>
+                </div>
+            @endif
+
+            @if($showAspekForm)
+                <div class="p-4 sm:p-6 space-y-6">
+                    @foreach($aspekCategories as $field => $cat)
+                        <div class="border border-orange-200/80 rounded-xl overflow-hidden">
+                            <div class="px-4 py-3 bg-orange-50/80 border-b border-orange-200/80 flex items-center justify-between">
+                                <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">{{ $cat['label'] }}</h4>
+                                <span class="text-[11px] font-bold text-[#C2410C]">{{ count($cat['questions']) }} Item</span>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                @foreach($cat['questions'] as $no => $qText)
+                                    @php $ans = $aspekState[$field][$no] ?? null; @endphp
+                                    <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-orange-50/30">
+                                        <span class="text-xs sm:text-sm text-slate-700">{{ $no }}. {{ $qText }}</span>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <button type="button" wire:click="setAspekAnswer('{{ $field }}', {{ $no }}, 'ya')"
+                                                class="px-3.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer {{ $ans === 'ya' ? 'bg-[#E45527] text-white border-[#E45527]' : 'bg-white text-slate-600 border-slate-300 hover:bg-orange-50' }}">
+                                                Iya
+                                            </button>
+                                            <button type="button" wire:click="setAspekAnswer('{{ $field }}', {{ $no }}, 'tidak')"
+                                                class="px-3.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer {{ $ans === 'tidak' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50' }}">
+                                                Tidak
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <div class="flex justify-end">
+                        <button type="button" wire:click="submitAspekKonseli" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#E45527] to-[#F58222] hover:from-[#C2410C] hover:to-[#E45527] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+                            Simpan Aspek Konseling
+                        </button>
+                    </div>
+                </div>
+            @endif
+        </section>
         @endif
 
     </div>
