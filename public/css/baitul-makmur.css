@@ -682,39 +682,58 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .bmos-news-card {
-    --news-accent: #a03914;
+    --news-accent: #e45527;
     display: flex;
     width: 100%;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.875rem;
-    border: 1px solid var(--bmos-line);
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f58222;
     border-radius: var(--bmos-radius);
-    background: var(--bmos-surface);
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
     color: var(--bmos-text);
     box-shadow: var(--bmos-shadow);
     cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .bmos-news-card-positive {
     --news-accent: #047857;
+    border-color: #a7f3d0;
+    border-left: 4px solid #059669;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
 }
 
 .bmos-news-card-attention {
     --news-accent: #be123c;
+    border-color: #fecdd3;
+    border-left: 4px solid #e11d48;
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
 }
 
 .dark .bmos-news-card {
     --news-accent: #ffbb88;
+    border-color: rgb(245 130 34 / 35%);
+    background: color-mix(in srgb, #f58222 14%, var(--bmos-surface));
 }
 
 .dark .bmos-news-card-positive {
     --news-accent: #6ee7b7;
+    border-color: rgb(16 185 129 / 35%);
+    background: color-mix(in srgb, #10b981 14%, var(--bmos-surface));
 }
 
 .dark .bmos-news-card-attention {
     --news-accent: #fda4af;
+    border-color: rgb(244 63 94 / 35%);
+    background: color-mix(in srgb, #f43f5e 14%, var(--bmos-surface));
+}
+
+.bmos-news-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -4px rgb(52 51 46 / 12%);
 }
 
 .bmos-news-card:is(:hover, [aria-expanded="true"]) {
