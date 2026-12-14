@@ -148,6 +148,73 @@ body.fi-body:has(.bmos-login) {
         var(--bmos-brand-stripe) border-box;
 }
 
+/* ============================================================
+   HIGHLIGHT NOTIFIKASI DATABASE FILAMENT (MENARIK PERHATIAN)
+   ============================================================ */
+@keyframes bmos-notif-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgb(228 85 39 / 45%);
+    }
+    70% {
+        box-shadow: 0 0 0 9px rgb(228 85 39 / 0%);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgb(228 85 39 / 0%);
+    }
+}
+
+.fi-topbar-database-notifications-btn {
+    position: relative;
+    border-radius: 0.75rem !important;
+    border: 1.5px solid rgb(245 130 34 / 35%) !important;
+    background: #fff7ed !important;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.dark .fi-topbar-database-notifications-btn {
+    border-color: rgb(245 130 34 / 45%) !important;
+    background: rgb(245 130 34 / 14%) !important;
+}
+
+.fi-topbar-database-notifications-btn svg {
+    color: #e45527 !important;
+}
+
+.dark .fi-topbar-database-notifications-btn svg {
+    color: #fb923c !important;
+}
+
+.fi-topbar-database-notifications-btn:has(.fi-badge) {
+    border-color: #e45527 !important;
+    background: linear-gradient(135deg, #fff1e6, #ffedd5) !important;
+    animation: bmos-notif-pulse 2.2s infinite;
+}
+
+.dark .fi-topbar-database-notifications-btn:has(.fi-badge) {
+    background: rgb(228 85 39 / 24%) !important;
+}
+
+.fi-topbar-database-notifications-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -4px rgb(228 85 39 / 35%) !important;
+}
+
+.fi-topbar-database-notifications-btn .fi-badge,
+.fi-topbar-database-notifications-btn .fi-icon-btn-badge-ctn .fi-badge {
+    background: linear-gradient(135deg, #dc2626 0%, #e45527 100%) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 0.7rem !important;
+    padding-inline: 0.42rem !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 2px 6px rgb(220 38 38 / 45%) !important;
+}
+
+.dark .fi-topbar-database-notifications-btn .fi-badge,
+.dark .fi-topbar-database-notifications-btn .fi-icon-btn-badge-ctn .fi-badge {
+    border-color: #23201d !important;
+}
+
 .fi-body aside.fi-sidebar {
     border-inline-end: 1px solid var(--bmos-line) !important;
     background-color: var(--bmos-surface);

@@ -17,6 +17,7 @@ class BaitulMakmurOrangeThemeTest extends TestCase
         $this->assertStringContainsString('#fbbf24', $css);
         $this->assertStringContainsString('--bmos-font: "Nunito"', $css);
         $this->assertStringContainsString('--bmos-font-display: "Outfit"', $css);
+        $this->assertStringContainsString('.fi-topbar-database-notifications-btn', $css);
         $this->assertStringNotContainsString('#343329', $css);
         $this->assertStringNotContainsString('#39352b', $css);
     }
@@ -26,7 +27,7 @@ class BaitulMakmurOrangeThemeTest extends TestCase
         $blade = file_get_contents(resource_path('views/components/bmos-styles.blade.php'));
         $this->assertNotFalse($blade);
         $this->assertStringContainsString('baitul-makmur.css', $blade);
-        $this->assertStringContainsString('?v=5', $blade);
+        $this->assertStringContainsString('?v=6', $blade);
         $this->assertStringContainsString('family=Nunito', $blade);
         $this->assertStringContainsString('family=Outfit', $blade);
     }
