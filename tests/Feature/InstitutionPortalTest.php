@@ -15,11 +15,11 @@ class InstitutionPortalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_portal_lists_all_six_login_destinations(): void
+    public function test_portal_lists_all_seven_login_destinations(): void
     {
         $response = $this->get('/')->assertOk();
 
-        foreach (['yayasan', 'kbtk', 'sd', 'staff', 'smk', 'ma'] as $panel) {
+        foreach (['yayasan', 'kbtk', 'sd', 'staff', 'smk', 'ma', 'ponpes'] as $panel) {
             $url = route("filament.$panel.auth.login", ['portal' => 1]);
             $response->assertSee($url);
             $this->get($url)->assertOk()->assertSee(config("institution_portal.$panel.name"));

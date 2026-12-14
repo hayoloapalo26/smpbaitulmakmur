@@ -7,4 +7,5 @@ return [
     'staff' => ['name' => 'SMPI Baitul Makmur', 'slugs' => ['smp', 'smpi'], 'icon' => 'heroicon-o-academic-cap'],
     'smk' => ['name' => 'SMK Baitul Makmur', 'slugs' => ['smk'], 'icon' => 'heroicon-o-wrench-screwdriver'],
     'ma' => ['name' => 'MA Nasional Baitul Makmur', 'slugs' => ['ma'], 'icon' => 'heroicon-o-globe-alt'],
+    'ponpes' => ['name' => 'Pondok Pesantren Baitul Makmur', 'slugs' => ['ponpes'], 'icon' => 'heroicon-o-book-open'],
 ];
