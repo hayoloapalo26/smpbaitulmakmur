@@ -8,6 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="SIMS Baitul Makmur">
     <meta name="theme-color" content="#F58222">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-bmos-new.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-bmos-new.jpg') }}">
     <title>{{ $title ?? 'Sistem Informasi Manajemen Sekolah — Portal Baitul Makmur' }}</title>
 
     <style>

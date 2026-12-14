@@ -30,6 +30,7 @@ class MaPanelProvider extends PanelProvider
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
             ->brandName('MA Baitul Makmur')
             ->brandLogoHeight('auto')
+            ->favicon(asset('images/logo-bmos-new.jpg'))
             ->font('Nunito', provider: \Filament\FontProviders\GoogleFontProvider::class)
             ->colors([
                 'primary' => '#ED6926',

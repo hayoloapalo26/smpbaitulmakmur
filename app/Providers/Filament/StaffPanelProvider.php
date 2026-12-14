@@ -31,6 +31,7 @@ class StaffPanelProvider extends PanelProvider
             ->brandName('Sistem Informasi Baitul Makmur')
             ->brandLogo(fn () => view('filament.logo'))
             ->brandLogoHeight('auto')
+            ->favicon(asset('images/logo-bmos-new.jpg'))
             ->colors([
                 'primary' => '#ED6926',
                 'success' => '#16a34a', // Green

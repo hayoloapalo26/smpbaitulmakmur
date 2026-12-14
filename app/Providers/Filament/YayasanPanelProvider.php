@@ -31,6 +31,7 @@ class YayasanPanelProvider extends PanelProvider
             ->brandName('Sistem Informasi Baitul Makmur')
             ->brandLogo(fn () => view('filament.logo'))
             ->brandLogoHeight('auto')
+            ->favicon(asset('images/logo-bmos-new.jpg'))
             ->font('Nunito', provider: \Filament\FontProviders\GoogleFontProvider::class)
             ->colors([
                 'primary' => '#ED6926',
