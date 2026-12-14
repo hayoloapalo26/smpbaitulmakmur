@@ -292,6 +292,11 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
     box-shadow: inset 0.25rem 0 var(--bmos-orange) !important;
 }
 
+html body.fi-body aside.fi-sidebar .fi-sidebar-group .fi-sidebar-group-label-text {
+    font-weight: 800 !important;
+    letter-spacing: 0.01em !important;
+}
+
 /* Blok warna lembut per kategori grup sidebar (menggunakan :has(.tupoksi-badge-*)) */
 html body.fi-body aside.fi-sidebar .fi-sidebar-group:has(.tupoksi-badge-umum) > .fi-sidebar-group-button {
     border-left: 0 !important;
