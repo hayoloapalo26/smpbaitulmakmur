@@ -292,37 +292,6 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
     box-shadow: inset 0.25rem 0 var(--bmos-orange) !important;
 }
 
-/* Samakan warna seluruh grup sidebar seperti gaya Dashboard Utama (orange Baitul Makmur) */
-aside.fi-sidebar .fi-sidebar-group > .fi-sidebar-group-button,
-aside.fi-sidebar .tupoksi-group-row {
-    border-left: 3.5px solid var(--bmos-orange) !important;
-    border-radius: 0.5rem !important;
-    background: linear-gradient(90deg, rgb(245 130 34 / 8%), transparent) !important;
-    padding-left: 0.625rem !important;
-}
-
-aside.fi-sidebar .fi-sidebar-group > .fi-sidebar-group-button :is(.fi-sidebar-group-label, .fi-sidebar-group-label-text),
-aside.fi-sidebar .tupoksi-group-row :is(.fi-sidebar-group-label, .fi-sidebar-group-label-text) {
-    color: #c2410c !important;
-}
-
-.dark aside.fi-sidebar .fi-sidebar-group > .fi-sidebar-group-button :is(.fi-sidebar-group-label, .fi-sidebar-group-label-text),
-.dark aside.fi-sidebar .tupoksi-group-row :is(.fi-sidebar-group-label, .fi-sidebar-group-label-text) {
-    color: #fdba74 !important;
-}
-
-aside.fi-sidebar .fi-sidebar-group :is(.tupoksi-badge, .fi-badge) {
-    background: #fff3e6 !important;
-    color: #c2410c !important;
-    border: 1px solid #fed7aa !important;
-}
-
-.dark aside.fi-sidebar .fi-sidebar-group :is(.tupoksi-badge, .fi-badge) {
-    background: rgb(245 130 34 / 18%) !important;
-    color: #fdba74 !important;
-    border-color: rgb(245 130 34 / 35%) !important;
-}
-
 aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
     color: rgb(var(--primary-800, 154 52 18)) !important;
 }
