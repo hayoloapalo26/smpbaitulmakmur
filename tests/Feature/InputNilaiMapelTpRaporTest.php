@@ -118,7 +118,8 @@ class InputNilaiMapelTpRaporTest extends TestCase
             $student->id => [
                 'pengetahuan' => '90',
                 'keterampilan' => '92',
-                'ujian' => '96',
+                'sts' => '94',
+                'sas' => '98',
             ],
         ];
 
@@ -128,7 +129,7 @@ class InputNilaiMapelTpRaporTest extends TestCase
             ->where('subject_id', $subject->id)
             ->get();
 
-        $this->assertCount(3, $savedGrades);
+        $this->assertCount(4, $savedGrades);
         foreach ($savedGrades as $grade) {
             $this->assertEquals([$tp1->id, $tp2->id], $grade->tp_ids);
         }

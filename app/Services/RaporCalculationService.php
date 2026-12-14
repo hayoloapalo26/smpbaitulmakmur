@@ -246,8 +246,8 @@ class RaporCalculationService
             $subGrades = $grades->where('subject_id', $subject->id);
             $adjustment = $raporAdjustments->get($subject->id);
 
-            // Kumpulkan deskripsi TP untuk Pengetahuan (termasuk ujian) dan Keterampilan
-            $tpIdsP = $subGrades->whereIn('type', ['pengetahuan', 'ujian'])
+            // Kumpulkan deskripsi TP untuk Pengetahuan (termasuk ujian, sts, sas) dan Keterampilan
+            $tpIdsP = $subGrades->whereIn('type', ['pengetahuan', 'ujian', 'sts', 'sas'])
                 ->flatMap(fn ($g) => is_array($g->tp_ids) ? $g->tp_ids : [])
                 ->map(fn ($id) => (int) $id)
                 ->filter()
@@ -282,7 +282,15 @@ class RaporCalculationService
 
             // --- A. NILAI ASLI (Murni dari Guru Mapel) ---
             $rtNhP_asli = $subGrades->where('type', 'pengetahuan')->first()?->score;
-            $uts_asli = $subGrades->where('type', 'ujian')->first()?->score;
+            $stsScore = $subGrades->where('type', 'sts')->first()?->score;
+            $sasScore = $subGrades->where('type', 'sas')->first()?->score;
+            if ($stsScore !== null && $sasScore !== null) {
+                $uts_asli = round(($stsScore + $sasScore) / 2, 2);
+            } elseif ($stsScore !== null || $sasScore !== null) {
+                $uts_asli = $stsScore ?? $sasScore;
+            } else {
+                $uts_asli = $subGrades->where('type', 'ujian')->first()?->score;
+            }
             $naP_asli = self::calculateNaPengetahuan($rtNhP_asli, $uts_asli);
             $konversiP_asli = self::calculateKonversi($naP_asli);
             $predikatP_asli = self::determinePredikat($konversiP_asli, $naP_asli);

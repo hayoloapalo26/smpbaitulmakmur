@@ -53,13 +53,16 @@ class InputNilaiMapel extends Page
     public ?int $selectedAcademicYearId = null;
     public string $selectedSemester = 'Ganjil';
     public array $scores = [];
+    #[\Livewire\Attributes\Locked]
+    public array $loadedExams = [];
     public array $selectedTpIds = [];
     public string $search = '';
 
     // Quick fill helper
     public ?float $quickScorePengetahuan = null;
     public ?float $quickScoreKeterampilan = null;
-    public ?float $quickScoreUjian = null;
+    public ?float $quickScoreSts = null;
+    public ?float $quickScoreSas = null;
 
     protected $queryString = [
         'selectedSubjectId' => ['except' => null, 'as' => 'subject_id'],
@@ -137,6 +140,7 @@ class InputNilaiMapel extends Page
 
     public function loadStudentScores(): void
     {
+        $this->loadedExams = [];
         if (!$this->selectedSubjectId || !$this->selectedClassroomId || !$this->selectedAcademicYearId) {
             $this->scores = [];
             $this->selectedTpIds = [];
@@ -154,6 +158,7 @@ class InputNilaiMapel extends Page
             'semester'         => $this->selectedSemester,
         ])
         ->whereIn('student_id', $students->pluck('id'))
+        ->orderBy('id')
         ->get();
 
         $loadedTpIds = [];
@@ -171,13 +176,20 @@ class InputNilaiMapel extends Page
             $studentGrades = $existingGrades->where('student_id', $student->id);
             $p = $studentGrades->firstWhere('type', 'pengetahuan')?->score;
             $k = $studentGrades->firstWhere('type', 'keterampilan')?->score;
-            $u = $studentGrades->firstWhere('type', 'ujian')?->score;
+            $sts = $studentGrades->firstWhere('type', 'sts')?->score;
+            $sas = $studentGrades->firstWhere('type', 'sas')?->score;
 
             $this->scores[$student->id] = [
                 'pengetahuan'  => $p !== null ? (string)$p : '',
                 'keterampilan' => $k !== null ? (string)$k : '',
-                'ujian'        => $u !== null ? (string)$u : '',
+                'sts'          => $sts !== null ? (string)$sts : '',
+                'sas'          => $sas !== null ? (string)$sas : '',
             ];
+            foreach (Grade::SEMESTER_EXAMS as $type => $label) {
+                $grade = $studentGrades->firstWhere('type', $type);
+                $this->loadedExams[$student->id][$type] = ['id' => $grade?->id, 'score' => $grade?->score];
+                $this->scores[$student->id][$type] = (string) $grade?->score;
+            }
         }
     }
 
@@ -279,14 +291,39 @@ class InputNilaiMapel extends Page
         $tpIds = array_values(array_unique(array_filter(array_map('intval', $this->selectedTpIds))));
 
         $savedCount = 0;
+        $this->validate([
+            'scores.*.sts' => 'nullable|numeric|between:0,100',
+            'scores.*.sas' => 'nullable|numeric|between:0,100',
+        ]);
         foreach ($this->scores as $studentId => $row) {
+            if (!isset($this->loadedExams[$studentId])) {
+                continue;
+            }
             $types = [
                 'pengetahuan'  => $row['pengetahuan'] ?? '',
                 'keterampilan' => $row['keterampilan'] ?? '',
-                'ujian'        => $row['ujian'] ?? '',
+                'sts'          => $row['sts'] ?? '',
+                'sas'          => $row['sas'] ?? '',
             ];
+            $types += array_intersect_key($row, Grade::SEMESTER_EXAMS);
 
             foreach ($types as $type => $value) {
+                if (isset(Grade::SEMESTER_EXAMS[$type])) {
+                    $original = $this->loadedExams[$studentId][$type];
+                    $score = filled($value) ? (float) $value : null;
+                    if ($score === ($original['score'] === null ? null : (float) $original['score'])) {
+                        continue;
+                    }
+                    if ($original['id'] !== null) {
+                        $exam = Grade::whereKey($original['id'])->where('type', $type)->where('student_id', $studentId);
+                        if ($score === null) {
+                            $exam->delete();
+                        } else {
+                            $exam->update(['score' => $score]);
+                        }
+                        continue;
+                    }
+                }
                 if ($value !== '' && $value !== null && is_numeric($value)) {
                     $scoreVal = max(0, min(100, (float)$value));
 
@@ -342,7 +379,8 @@ class InputNilaiMapel extends Page
         $val = match ($type) {
             'pengetahuan'  => $this->quickScorePengetahuan,
             'keterampilan' => $this->quickScoreKeterampilan,
-            'ujian'        => $this->quickScoreUjian,
+            'sts'          => $this->quickScoreSts,
+            'sas'          => $this->quickScoreSas,
             default        => null,
         };
 
@@ -426,11 +464,19 @@ class InputNilaiMapel extends Page
         return Classroom::reguler()->orderBy('name')->get();
     }
 
-    public function calculateFinalScore($p, $k, $u): ?float
+    public function calculateFinalScore($p, $k, $sts, $sas = null): ?float
     {
         $p = ($p !== '' && $p !== null) ? (float)$p : null;
         $k = ($k !== '' && $k !== null) ? (float)$k : null;
-        $u = ($u !== '' && $u !== null) ? (float)$u : null;
+        $sts = ($sts !== '' && $sts !== null) ? (float)$sts : null;
+        $sas = ($sas !== '' && $sas !== null) ? (float)$sas : null;
+
+        $u = null;
+        if ($sts !== null && $sas !== null) {
+            $u = ($sts + $sas) / 2;
+        } elseif ($sts !== null || $sas !== null) {
+            $u = $sts ?? $sas;
+        }
 
         // Gunakan formula resmi rapor:
         // NA Pengetahuan = (RT-NH + 2 * UTS) / 3
@@ -512,7 +558,7 @@ class InputNilaiMapel extends Page
 
         foreach ($students as $st) {
             $row = $this->scores[$st->id] ?? [];
-            $final = $this->calculateFinalScore($row['pengetahuan'] ?? '', $row['keterampilan'] ?? '', $row['ujian'] ?? '');
+            $final = $this->calculateFinalScore($row['pengetahuan'] ?? '', $row['keterampilan'] ?? '', $row['sts'] ?? '', $row['sas'] ?? '');
             if ($final !== null) {
                 $totalFinalScore += $final;
                 $scoredCount++;
@@ -521,7 +567,7 @@ class InputNilaiMapel extends Page
                 }
             }
 
-            if (!empty($row['pengetahuan']) && !empty($row['keterampilan']) && !empty($row['ujian'])) {
+            if (!empty($row['pengetahuan']) && !empty($row['keterampilan']) && (!empty($row['sts']) || !empty($row['sas']))) {
                 $completeCount++;
             }
         }

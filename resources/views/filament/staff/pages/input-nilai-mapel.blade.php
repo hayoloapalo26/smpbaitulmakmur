@@ -382,12 +382,21 @@
                                         <span class="text-[9px] font-normal lowercase text-gray-400">praktik/proyek (30%)</span>
                                     </div>
                                 </th>
-                                <th class="py-3 px-3 w-36 text-center">
+                                <th class="py-3 px-3 w-32 text-center">
                                     <div class="flex flex-col items-center">
-                                        <span>Ujian (UTS/UAS)</span>
-                                        <span class="text-[9px] font-normal lowercase text-gray-400">sumatif (40%)</span>
+                                        <span>Ujian ASTS</span>
+                                        <span class="text-[9px] font-normal lowercase text-gray-400">sumatif tengah</span>
                                     </div>
                                 </th>
+                                <th class="py-3 px-3 w-32 text-center">
+                                    <div class="flex flex-col items-center">
+                                        <span>Ujian ASAS</span>
+                                        <span class="text-[9px] font-normal lowercase text-gray-400">sumatif akhir</span>
+                                    </div>
+                                </th>
+                                @foreach(\App\Models\Grade::SEMESTER_EXAMS as $label)
+                                    <th class="py-3 px-3 w-28 text-center">{{ $label }}</th>
+                                @endforeach
                                 <th class="py-3 px-3 w-28 text-center">
                                     <span>Nilai Akhir</span>
                                 </th>
@@ -399,8 +408,8 @@
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                             @forelse($students as $index => $student)
                                 @php
-                                    $row = $scores[$student->id] ?? ['pengetahuan' => '', 'keterampilan' => '', 'ujian' => ''];
-                                    $finalScore = $this->calculateFinalScore($row['pengetahuan'] ?? '', $row['keterampilan'] ?? '', $row['ujian'] ?? '');
+                                    $row = $scores[$student->id] ?? ['pengetahuan' => '', 'keterampilan' => '', 'sts' => '', 'sas' => ''];
+                                    $finalScore = $this->calculateFinalScore($row['pengetahuan'] ?? '', $row['keterampilan'] ?? '', $row['sts'] ?? '', $row['sas'] ?? '');
                                     $pred = $this->getPredicate($finalScore);
                                 @endphp
                                 <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition-colors">
@@ -464,24 +473,54 @@
                                         @endif
                                     </td>
 
-                                    {{-- Nilai Ujian --}}
+                                    {{-- Nilai Ujian ASTS --}}
                                     <td class="py-2.5 px-3 text-center">
                                         @if($canEdit)
                                             <input type="number" 
                                                    min="0" 
                                                    max="100" 
                                                    step="0.5"
-                                                   wire:model.live.debounce.400ms="scores.{{ $student->id }}.ujian"
+                                                   wire:model.live.debounce.400ms="scores.{{ $student->id }}.sts"
                                                    placeholder="0 - 100"
                                                    class="w-24 px-2 py-1 text-center font-bold text-xs rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500 shadow-sm">
                                         @else
-                                            <span class="inline-block min-w-14 px-2.5 py-1 text-xs font-bold rounded-lg {{ !empty($row['ujian']) ? 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700' : 'text-gray-400 italic' }}">
-                                                {{ !empty($row['ujian']) ? $row['ujian'] : '-' }}
+                                            <span class="inline-block min-w-14 px-2.5 py-1 text-xs font-bold rounded-lg {{ !empty($row['sts']) ? 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700' : 'text-gray-400 italic' }}">
+                                                {{ !empty($row['sts']) ? $row['sts'] : '-' }}
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    {{-- Nilai Ujian ASAS --}}
+                                    <td class="py-2.5 px-3 text-center">
+                                        @if($canEdit)
+                                            <input type="number" 
+                                                   min="0" 
+                                                   max="100" 
+                                                   step="0.5"
+                                                   wire:model.live.debounce.400ms="scores.{{ $student->id }}.sas"
+                                                   placeholder="0 - 100"
+                                                   class="w-24 px-2 py-1 text-center font-bold text-xs rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500 shadow-sm">
+                                        @else
+                                            <span class="inline-block min-w-14 px-2.5 py-1 text-xs font-bold rounded-lg {{ !empty($row['sas']) ? 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700' : 'text-gray-400 italic' }}">
+                                                {{ !empty($row['sas']) ? $row['sas'] : '-' }}
                                             </span>
                                         @endif
                                     </td>
 
                                     {{-- Nilai Akhir (Kalkulasi Otomatis) --}}
+                                    @foreach(\App\Models\Grade::SEMESTER_EXAMS as $type => $label)
+                                        <td class="py-2.5 px-3 text-center">
+                                            @if($canEdit)
+                                                <input type="number" min="0" max="100" step="any"
+                                                       aria-label="{{ $label }} — {{ $student->name }}"
+                                                       wire:model="scores.{{ $student->id }}.{{ $type }}"
+                                                       class="w-24 text-center rounded-lg border-gray-300 dark:bg-gray-800">
+                                                @error("scores.$student->id.$type") <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                                            @else
+                                                {{ filled($row[$type] ?? null) ? $row[$type] : '—' }}
+                                            @endif
+                                        </td>
+                                    @endforeach
                                     <td class="py-2.5 px-3 text-center">
                                         @if($finalScore !== null)
                                             <span class="inline-block px-2.5 py-1 text-xs font-black rounded-lg {{ $finalScore >= 75 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400' }}">
@@ -501,7 +540,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
+                                    <td colspan="10" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
                                         <div class="flex flex-col items-center justify-center gap-2">
                                             <x-heroicon-o-user-group class="w-8 h-8 text-gray-300 dark:text-gray-600" />
                                             <span>Tidak ada siswa pada kelas ini atau belum ada rombel yang dipilih.</span>
