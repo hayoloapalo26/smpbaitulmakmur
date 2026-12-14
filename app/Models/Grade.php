@@ -83,11 +83,6 @@ class Grade extends Model
     public const SCALE_PERLU_BIMBINGAN = 'Perlu Bimbingan';
     public const SCALE_PERLU_PEMBINAAN = 'Perlu Bimbingan';
 
-    public const SEMESTER_EXAMS = [
-        'sts' => 'ASTS',
-        'sas' => 'ASAS',
-    ];
-
     public static function determineScale(?float $score): array
     {
         if ($score === null) {
