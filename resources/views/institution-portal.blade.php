@@ -43,7 +43,7 @@
         <nav aria-label="Pilihan lembaga">
             @foreach(config('institution_portal') as $panel => $institution)
                 <a class="card {{ $panel }}" href="{{ route('filament.'.$panel.'.auth.login', ['portal' => 1]) }}">
-                    <img class="art" src="{{ asset('images/portal/'.$panel.'.jpg') }}" alt="" decoding="async">
+                    <img class="art" src="{{ asset('images/portal/'.($panel === 'yayasan' ? 'pengurus-yayasan' : $panel).'.jpg') }}" alt="" decoding="async">
                     <span class="label">{{ $institution['name'] }} <span class="arrow" aria-hidden="true">↗</span></span>
                 </a>
             @endforeach
