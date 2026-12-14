@@ -394,9 +394,6 @@
                                         <span class="text-[9px] font-normal lowercase text-gray-400">sumatif akhir</span>
                                     </div>
                                 </th>
-                                @foreach(\App\Models\Grade::SEMESTER_EXAMS as $label)
-                                    <th class="py-3 px-3 w-28 text-center">{{ $label }}</th>
-                                @endforeach
                                 <th class="py-3 px-3 w-28 text-center">
                                     <span>Nilai Akhir</span>
                                 </th>
@@ -508,19 +505,6 @@
                                     </td>
 
                                     {{-- Nilai Akhir (Kalkulasi Otomatis) --}}
-                                    @foreach(\App\Models\Grade::SEMESTER_EXAMS as $type => $label)
-                                        <td class="py-2.5 px-3 text-center">
-                                            @if($canEdit)
-                                                <input type="number" min="0" max="100" step="any"
-                                                       aria-label="{{ $label }} — {{ $student->name }}"
-                                                       wire:model="scores.{{ $student->id }}.{{ $type }}"
-                                                       class="w-24 text-center rounded-lg border-gray-300 dark:bg-gray-800">
-                                                @error("scores.$student->id.$type") <span class="text-xs text-red-600">{{ $message }}</span> @enderror
-                                            @else
-                                                {{ filled($row[$type] ?? null) ? $row[$type] : '—' }}
-                                            @endif
-                                        </td>
-                                    @endforeach
                                     <td class="py-2.5 px-3 text-center">
                                         @if($finalScore !== null)
                                             <span class="inline-block px-2.5 py-1 text-xs font-black rounded-lg {{ $finalScore >= 75 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400' }}">
