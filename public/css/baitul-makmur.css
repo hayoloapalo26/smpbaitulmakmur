@@ -292,27 +292,27 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
     box-shadow: inset 0.25rem 0 var(--bmos-orange) !important;
 }
 
-/* Blok warna lembut per kategori grup sidebar (langsung pada .tupoksi-group-*) */
-aside.fi-sidebar .tupoksi-group-umum {
+/* Blok warna lembut per kategori grup sidebar (spesifisitas tinggi agar menang atas inline style panel) */
+html body.fi-body aside.fi-sidebar .fi-sidebar-group .tupoksi-group-umum {
     border-left: 0 !important;
     border-radius: 0.5rem !important;
-    background: linear-gradient(90deg, rgb(14 165 233 / 15%), rgb(56 189 248 / 5%)) !important;
+    background: linear-gradient(90deg, rgb(14 165 233 / 18%), rgb(56 189 248 / 7%)) !important;
     box-shadow: inset 0.25rem 0 #0ea5e9 !important;
     padding: 0.5rem 0.625rem !important;
 }
 
-aside.fi-sidebar .tupoksi-group-guru {
+html body.fi-body aside.fi-sidebar .fi-sidebar-group .tupoksi-group-guru {
     border-left: 0 !important;
     border-radius: 0.5rem !important;
-    background: linear-gradient(90deg, rgb(16 185 129 / 15%), rgb(52 211 153 / 5%)) !important;
+    background: linear-gradient(90deg, rgb(16 185 129 / 18%), rgb(52 211 153 / 7%)) !important;
     box-shadow: inset 0.25rem 0 #10b981 !important;
     padding: 0.5rem 0.625rem !important;
 }
 
-aside.fi-sidebar .tupoksi-group-jabatan {
+html body.fi-body aside.fi-sidebar .fi-sidebar-group .tupoksi-group-jabatan {
     border-left: 0 !important;
     border-radius: 0.5rem !important;
-    background: linear-gradient(90deg, rgb(99 102 241 / 15%), rgb(129 140 248 / 5%)) !important;
+    background: linear-gradient(90deg, rgb(99 102 241 / 18%), rgb(129 140 248 / 7%)) !important;
     box-shadow: inset 0.25rem 0 #6366f1 !important;
     padding: 0.5rem 0.625rem !important;
 }
