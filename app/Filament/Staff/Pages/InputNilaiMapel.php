@@ -188,7 +188,7 @@ class InputNilaiMapel extends Page
             foreach (Grade::SEMESTER_EXAMS as $type => $label) {
                 $grade = $studentGrades->firstWhere('type', $type);
                 $this->loadedExams[$student->id][$type] = ['id' => $grade?->id, 'score' => $grade?->score];
-                $this->scores[$student->id][$type] = (string) $grade?->score;
+                $this->scores[$student->id][$type] = $grade?->score !== null ? (string) $grade->score : '';
             }
         }
     }

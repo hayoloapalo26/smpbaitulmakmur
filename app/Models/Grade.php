@@ -10,6 +10,11 @@ class Grade extends Model
 
     protected $guarded = ['id'];
 
+    public const SEMESTER_EXAMS = [
+        'sts' => 'ASTS',
+        'sas' => 'ASAS',
+    ];
+
     protected $casts = [
         'tp_ids'           => 'array',
         'tp_remedial_ids'  => 'array',
@@ -77,6 +82,11 @@ class Grade extends Model
     public const SCALE_CUKUP_BAIK      = 'Cukup';
     public const SCALE_PERLU_BIMBINGAN = 'Perlu Bimbingan';
     public const SCALE_PERLU_PEMBINAAN = 'Perlu Bimbingan';
+
+    public const SEMESTER_EXAMS = [
+        'sts' => 'ASTS',
+        'sas' => 'ASAS',
+    ];
 
     public static function determineScale(?float $score): array
     {
