@@ -17,6 +17,21 @@ class CustomLogin extends BaseLogin
 {
     protected static string $view = 'filament.pages.auth.custom-login';
 
+    #[\Livewire\Attributes\Locked]
+    public ?string $portalPanel = null;
+
+    public function mount(): void
+    {
+        $panel = filament()->getId();
+        if (request()->boolean('portal') && config("institution_portal.$panel")) {
+            $this->portalPanel = $panel;
+            $this->form->fill();
+            return;
+        }
+
+        parent::mount();
+    }
+
     /**
      * Override form schema to use single input for Email / Username.
      */
@@ -125,8 +140,27 @@ class CustomLogin extends BaseLogin
             ]);
         }
 
+        $institutionId = null;
+        if ($this->portalPanel !== null) {
+            $institutions = \App\Models\Institution::whereIn('slug', config("institution_portal.{$this->portalPanel}.slugs"));
+            if (! $user->hasRole('superadmin')) {
+                $institutions->whereIn('id', $user->institution_ids);
+            }
+            $institutionId = $institutions->orderBy('id')->value('id');
+            if ($institutionId === null) {
+                throw ValidationException::withMessages([
+                    'data.login' => 'Akun ini tidak memiliki akses ke lembaga yang dipilih.',
+                ]);
+            }
+            session()->forget('url.intended');
+        }
+
         \Filament\Facades\Filament::auth()->login($user, $remember);
         session()->regenerate();
+        session()->forget('active_institution_id');
+        if ($institutionId !== null) {
+            session()->put('active_institution_id', $institutionId);
+        }
 
         // Redirect otomatis akun orang tua & siswa ke portal masing-masing
         if ($user->hasRole('orang_tua') && !$user->hasAnyRole(['superadmin', 'tata_usaha', 'kepala_sekolah', 'waka_kurikulum', 'waka_kesiswaan', 'guru_mapel', 'guru_kelas', 'wali_kelas'])) {

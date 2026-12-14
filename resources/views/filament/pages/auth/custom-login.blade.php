@@ -14,7 +14,7 @@
         </span>
         <div>
             <p class="bmos-login-institution">
-                {{ in_array(filament()->getId(), ['staff', 'yayasan'], true) ? 'LPI Baitul Makmur' : filament()->getBrandName() }}
+                {{ $portalPanel ? config("institution_portal.$portalPanel.name") : filament()->getBrandName() }}
             </p>
             <p class="bmos-login-title">Sistem Informasi Manajemen Sekolah</p>
         </div>
@@ -33,6 +33,7 @@
         </x-filament-panels::form>
 
         <div class="bmos-login-help">
+            <a href="{{ route('institutions.portal') }}">← Pilih lembaga lain</a>
             <x-filament::icon icon="heroicon-o-chat-bubble-left-right" class="bmos-login-help-icon" />
             <div>
                 <p>Butuh bantuan masuk?</p>

@@ -2,9 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect('/staff');
-});
+Route::view('/', 'institution-portal')->name('institutions.portal');
 
 // Fallback webhook jika URL root domain, /staff, /webhook, atau /fingerspot didaftarkan di developer.fingerspot.io
 Route::post('/', [\App\Http\Controllers\Api\FingerspotAttendanceController::class, 'receive'])
