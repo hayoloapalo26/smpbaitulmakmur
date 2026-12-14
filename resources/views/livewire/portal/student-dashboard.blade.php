@@ -274,6 +274,7 @@
                     </h3>
                     <span class="text-3xl font-black text-blue-600 drop-shadow-sm">{{ number_format($tahfidzScore ?? 0, 1) }}<span class="text-sm font-medium text-gray-400 ml-1">avg</span></span>
                 </div>
+                <a class="inline-flex mb-4 font-bold text-blue-700 underline" href="{{ route('report.quran-progress', ['student' => $student->id]) }}">Unduh riwayat Al-Qur’an (PDF)</a>
                 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="bg-gray-50/50 border border-gray-100 p-5 rounded-xl text-center hover:bg-gray-50 transition">

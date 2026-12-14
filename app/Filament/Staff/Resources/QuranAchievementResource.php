@@ -686,6 +686,14 @@ class QuranAchievementResource extends Resource
                     ->relationship('teacher', 'name'),
             ])
             ->actions([
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('downloadProgress')
+                        ->label('Unduh riwayat siswa (PDF)')
+                        ->url(fn (QuranAchievement $record) => route('report.quran-progress', ['student' => $record->student_id])),
+                    Tables\Actions\Action::make('downloadEntry')
+                        ->label('Unduh penilaian ini (PDF)')
+                        ->url(fn (QuranAchievement $record) => route('report.quran-progress', ['student' => $record->student_id, 'achievement' => $record->id])),
+                ])->label('Laporan')->icon('heroicon-o-arrow-down-tray')->button(),
                 Tables\Actions\Action::make('terima')
                     ->label('Terima')
                     ->icon('heroicon-o-check-circle')

@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'institution-portal')->name('institutions.portal');
 
+Route::get('/report/progres-alquran/{student}/{achievement?}', \App\Http\Controllers\QuranProgressReportController::class)
+    ->whereNumber('student')->whereNumber('achievement')->middleware('auth')->name('report.quran-progress');
+
 // Fallback webhook jika URL root domain, /staff, /webhook, atau /fingerspot didaftarkan di developer.fingerspot.io
 Route::post('/', [\App\Http\Controllers\Api\FingerspotAttendanceController::class, 'receive'])
     ->name('fingerspot.root.webhook')

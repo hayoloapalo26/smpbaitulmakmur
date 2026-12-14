@@ -1134,6 +1134,7 @@
             </div>
 
             @php $qRecentList = $this->recentQuranAchievements; @endphp
+            <a class="inline-flex font-bold text-orange-700 underline" href="{{ route('report.quran-progress', ['student' => $activeStudent->id]) }}">Unduh riwayat Al-Qur’an (PDF)</a>
 
             @if($quranTodayList->isNotEmpty())
                 <div class="space-y-3">
@@ -1209,6 +1210,7 @@
                                     <span class="text-[11px] font-medium text-slate-400">
                                         {{ \Carbon\Carbon::parse($rqa->tanggal)->translatedFormat('d M Y') }}
                                     </span>
+                                    <a class="font-bold text-orange-700 underline" href="{{ route('report.quran-progress', [$activeStudent->id, $rqa->id]) }}">Unduh penilaian (PDF)</a>
                                 </div>
                             </div>
                         @endforeach
