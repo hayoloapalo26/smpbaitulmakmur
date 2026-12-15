@@ -261,6 +261,31 @@
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             Pilih satu atau lebih TP yang dinilai pada mata pelajaran <strong>{{ $selectedSubject->name }}</strong>. Pilihan TP ini akan tersimpan pada nilai siswa dan memengaruhi deskripsi capaian pada Rapor.
                         </p>
+                        @php
+                            $selectedTpItems = $availableTps->whereIn('id', array_map('intval', $selectedTpIds ?? []));
+                        @endphp
+                        @if($selectedTpItems->isNotEmpty())
+                            <div class="mt-2.5 p-2.5 rounded-xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/60">
+                                <div class="text-[11px] font-bold text-[#C2410C] dark:text-orange-300 mb-1">
+                                    Rincian {{ $selectedTpItems->count() }} TP yang Dipilih:
+                                </div>
+                                <ul class="space-y-1 text-xs text-gray-700 dark:text-gray-200">
+                                    @foreach($selectedTpItems as $selTp)
+                                        <li class="flex items-start gap-1.5">
+                                            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#E45527] text-white shrink-0 mt-0.5">
+                                                {{ $selTp->kode_tp ?: 'TP' }}
+                                            </span>
+                                            <span>
+                                                @if(!empty($selTp->materi))
+                                                    <strong>{{ $selTp->materi }}:</strong>
+                                                @endif
+                                                {{ $selTp->deskripsi_tp ?: ($selTp->materi ?: 'Tujuan Pembelajaran #' . $selTp->id) }}
+                                            </span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                     </div>
 
                     @if($canEdit && $availableTps->isNotEmpty())
