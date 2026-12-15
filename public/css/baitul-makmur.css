@@ -216,11 +216,30 @@ body.fi-body:has(.bmos-login) {
 }
 
 .fi-body aside.fi-sidebar {
-    border-inline-end: 1px solid var(--bmos-line) !important;
-    background-color: var(--bmos-surface);
+    --sidebar-start: #ffcb95;
+    --sidebar-end: #ffe5c7;
+    --sidebar-header: #ffb66e;
+    --sidebar-edge: #dc944f;
+    --sidebar-hover: #ffcc96;
+    --sidebar-active: #ffb265;
+    --sidebar-active-ink: #512600;
+    border-inline-end: 1px solid var(--sidebar-edge) !important;
+    background: linear-gradient(165deg, var(--sidebar-start), var(--sidebar-end));
+}
+
+.dark .fi-body aside.fi-sidebar {
+    --sidebar-start: #482c20;
+    --sidebar-end: #30221c;
+    --sidebar-header: #543322;
+    --sidebar-edge: #775039;
+    --sidebar-hover: #573725;
+    --sidebar-active: #714326;
+    --sidebar-active-ink: #ffe2bc;
 }
 
 .fi-sidebar .fi-sidebar-header {
+    background: var(--sidebar-header);
+    border-bottom-color: var(--sidebar-edge);
     padding-inline: 1rem;
     gap: 0.5rem;
 }
@@ -273,7 +292,7 @@ aside.fi-sidebar .fi-sidebar-item > .fi-sidebar-item-button[href] {
 }
 
 aside.fi-sidebar .fi-sidebar-item > .fi-sidebar-item-button[href]:hover {
-    background: linear-gradient(90deg, rgb(245 130 34 / 10%), rgb(251 191 36 / 4%)) !important;
+    background: var(--sidebar-hover) !important;
     box-shadow: inset 0.1875rem 0 rgb(245 130 34 / 45%) !important;
 }
 
@@ -288,7 +307,7 @@ aside.fi-sidebar .fi-sidebar-item > .fi-sidebar-item-button[href]:hover {
 aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
     border: 0 !important;
     border-radius: 0.5rem !important;
-    background: linear-gradient(90deg, rgb(245 130 34 / 17%), rgb(251 191 36 / 8%)) !important;
+    background: var(--sidebar-active) !important;
     box-shadow: inset 0.25rem 0 var(--bmos-orange) !important;
 }
 
@@ -323,11 +342,7 @@ html body.fi-body aside.fi-sidebar .fi-sidebar-group:has(.tupoksi-badge-jabatan)
 }
 
 aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
-    color: rgb(var(--primary-800, 154 52 18)) !important;
-}
-
-.dark aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
-    color: rgb(var(--primary-300, 255 187 136)) !important;
+    color: var(--sidebar-active-ink) !important;
 }
 
 .fi-body .fi-header-heading {
