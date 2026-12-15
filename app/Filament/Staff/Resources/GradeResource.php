@@ -147,6 +147,10 @@ class GradeResource extends Resource
             } else {
                 $q->where('teacher_id', $user->id);
             }
+        })->whereIn('grades.id', function ($sub) {
+            $sub->selectRaw('MAX(id)')
+                ->from('grades')
+                ->groupBy('student_id');
         });
     }
 
@@ -778,16 +782,59 @@ class GradeResource extends Resource
                     ->color('gray')
                     ->sortable(),
 
+                Tables\Columns\TextColumn::make('daftar_nilai_mapel')
+                    ->label('Daftar Nilai Mata Pelajaran')
+                    ->html()
+                    ->state(function (Grade $record): string {
+                        $grades = Grade::withoutGlobalScopes()
+                            ->with('subject')
+                            ->where('student_id', $record->student_id)
+                            ->whereHas('subject', fn ($sq) => $sq->akademik())
+                            ->orderBy('subject_id')
+                            ->get();
+
+                        if ($grades->isEmpty()) {
+                            return '<span class="text-xs text-gray-400 italic">Belum ada nilai</span>';
+                        }
+
+                        $grouped = $grades->groupBy('subject_id');
+                        $badges = [];
+                        foreach ($grouped as $subjectGrades) {
+                            $subjectName = $subjectGrades->first()?->subject?->kode ?: ($subjectGrades->first()?->subject?->name ?? 'Mapel');
+                            $avg = round((float) $subjectGrades->avg('nilai_akhir'), 1);
+                            $color = $avg >= 70
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800';
+                            $badges[] = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ' . $color . '">' . e($subjectName) . ': <strong>' . $avg . '</strong></span>';
+                        }
+
+                        return '<div class="flex flex-wrap gap-1.5 max-w-xl">' . implode('', $badges) . '</div>';
+                    }),
+
+                Tables\Columns\TextColumn::make('rata_rata_siswa')
+                    ->label('Rata-rata')
+                    ->badge()
+                    ->state(function (Grade $record): string {
+                        $avg = Grade::withoutGlobalScopes()
+                            ->where('student_id', $record->student_id)
+                            ->whereHas('subject', fn ($sq) => $sq->akademik())
+                            ->avg('score');
+                        return $avg !== null ? (string) round((float) $avg, 1) : '-';
+                    })
+                    ->color(fn (string $state): string => is_numeric($state) && (float) $state >= 70 ? 'success' : 'danger'),
+
                 Tables\Columns\TextColumn::make('subject.name')
-                    ->label('Mata Pelajaran')
+                    ->label('Mata Pelajaran Terakhir')
                     ->badge()
                     ->color('info')
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('type')
-                    ->label('Tipe Nilai')
+                    ->label('Tipe Nilai Terakhir')
                     ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->color(fn (string $state): string => match ($state) {
                         'formatif'     => 'primary',
                         'keterampilan' => 'warning',
