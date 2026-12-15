@@ -148,6 +148,12 @@
                                 📅 Periode: 
                                 <strong class="text-gray-900 dark:text-gray-200">Semester {{ $selectedSemester }} {{ $academicYears->firstWhere('id', $selectedAcademicYearId)?->name ?? '' }}</strong>
                             </span>
+                            <span>
+                                🗓️ Tanggal Penilaian:
+                                <strong class="text-gray-900 dark:text-gray-200">
+                                    {{ $lastAssessmentDate ? \Carbon\Carbon::parse($lastAssessmentDate)->translatedFormat('d M Y') : now()->translatedFormat('d M Y') . ' (Otomatis Hari Ini)' }}
+                                </strong>
+                            </span>
                         </p>
                     </div>
 
@@ -561,9 +567,14 @@
 
                                     {{-- Predikat & Ketercapaian --}}
                                     <td class="py-2.5 px-4 text-center">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $pred['color'] }}">
-                                            {{ $pred['label'] }}
-                                        </span>
+                                        <div class="flex flex-col items-center gap-1">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $pred['color'] }}">
+                                                {{ $pred['label'] }}
+                                            </span>
+                                            <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                                                🗓️ {{ !empty($row['tanggal']) ? \Carbon\Carbon::parse($row['tanggal'])->translatedFormat('d M Y') : 'Otomatis: ' . now()->translatedFormat('d M Y') }}
+                                            </span>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
