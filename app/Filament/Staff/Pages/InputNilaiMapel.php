@@ -56,6 +56,7 @@ class InputNilaiMapel extends Page
     #[\Livewire\Attributes\Locked]
     public array $loadedExams = [];
     public array $selectedTpIds = [];
+    public ?string $lastAssessmentDate = null;
     public string $search = '';
 
     // Quick fill helper
@@ -171,6 +172,14 @@ class InputNilaiMapel extends Page
         }
         $this->selectedTpIds = array_values(array_unique(array_filter($loadedTpIds)));
 
+        $latestGradeWithDate = $existingGrades
+            ->filter(fn ($g) => !empty($g->tanggal))
+            ->sortByDesc('updated_at')
+            ->first();
+        $this->lastAssessmentDate = $latestGradeWithDate
+            ? \Carbon\Carbon::parse($latestGradeWithDate->tanggal)->toDateString()
+            : null;
+
         $this->scores = [];
         foreach ($students as $student) {
             $studentGrades = $existingGrades->where('student_id', $student->id);
@@ -178,12 +187,14 @@ class InputNilaiMapel extends Page
             $k = $studentGrades->firstWhere('type', 'keterampilan')?->score;
             $sts = $studentGrades->firstWhere('type', 'sts')?->score;
             $sas = $studentGrades->firstWhere('type', 'sas')?->score;
+            $studentDate = $studentGrades->filter(fn ($g) => !empty($g->tanggal))->sortByDesc('updated_at')->first()?->tanggal;
 
             $this->scores[$student->id] = [
                 'pengetahuan'  => $p !== null ? (string)$p : '',
                 'keterampilan' => $k !== null ? (string)$k : '',
                 'sts'          => $sts !== null ? (string)$sts : '',
                 'sas'          => $sas !== null ? (string)$sas : '',
+                'tanggal'      => $studentDate ? \Carbon\Carbon::parse($studentDate)->toDateString() : null,
             ];
             foreach (Grade::SEMESTER_EXAMS as $type => $label) {
                 $grade = $studentGrades->firstWhere('type', $type);
@@ -340,6 +351,7 @@ class InputNilaiMapel extends Page
                             'classroom_id' => $this->selectedClassroomId,
                             'teacher_id'   => Auth::id(),
                             'tp_ids'       => !empty($tpIds) ? $tpIds : null,
+                            'tanggal'      => now()->toDateString(),
                         ]
                     );
                     $savedCount++;
@@ -590,6 +602,7 @@ class InputNilaiMapel extends Page
             'canEdit'           => $this->canEditCurrentSubject(),
             'teachedSubjectIds' => Auth::user()?->getTeachedSubjectIds() ?? [],
             'availableTps'      => $this->getAvailableTps(),
+            'lastAssessmentDate' => $this->lastAssessmentDate,
         ];
     }
 }
