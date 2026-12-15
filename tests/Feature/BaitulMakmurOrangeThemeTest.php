@@ -27,7 +27,7 @@ class BaitulMakmurOrangeThemeTest extends TestCase
         $blade = file_get_contents(resource_path('views/components/bmos-styles.blade.php'));
         $this->assertNotFalse($blade);
         $this->assertStringContainsString('baitul-makmur.css', $blade);
-        $this->assertStringContainsString('?v=14', $blade);
+        $this->assertStringContainsString('?v=15', $blade);
         $this->assertStringContainsString('family=Nunito', $blade);
         $this->assertStringContainsString('family=Outfit', $blade);
     }

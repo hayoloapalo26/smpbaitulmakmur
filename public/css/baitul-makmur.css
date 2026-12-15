@@ -362,6 +362,45 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
     vertical-align: middle;
 }
 
+/* Scrollbar horizontal yang jelas & mudah digeser untuk semua tabel/konten lebar */
+.fi-body .overflow-x-auto,
+.fi-body .fi-ta-content,
+.bmos-portal .overflow-x-auto {
+    overflow-x: auto !important;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: auto;
+    scrollbar-color: #f58222 #fff4ea;
+}
+
+.fi-body .overflow-x-auto::-webkit-scrollbar,
+.fi-body .fi-ta-content::-webkit-scrollbar,
+.bmos-portal .overflow-x-auto::-webkit-scrollbar {
+    height: 10px;
+    width: 10px;
+}
+
+.fi-body .overflow-x-auto::-webkit-scrollbar-track,
+.fi-body .fi-ta-content::-webkit-scrollbar-track,
+.bmos-portal .overflow-x-auto::-webkit-scrollbar-track {
+    background: #fff4ea;
+    border-radius: 9999px;
+}
+
+.fi-body .overflow-x-auto::-webkit-scrollbar-thumb,
+.fi-body .fi-ta-content::-webkit-scrollbar-thumb,
+.bmos-portal .overflow-x-auto::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #e45527, #f58222);
+    border-radius: 9999px;
+    border: 2px solid #fff4ea;
+}
+
+.fi-body .overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.fi-body .fi-ta-content::-webkit-scrollbar-thumb:hover,
+.bmos-portal .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+    background: #c2410c;
+}
+
 .fi-simple-main:has(> .bmos-login) {
     width: min(calc(100% - 2rem), 61rem);
     max-width: none;

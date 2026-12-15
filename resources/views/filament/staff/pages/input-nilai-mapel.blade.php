@@ -362,9 +362,28 @@
                     </div>
                 </div>
 
+                {{-- Kontrol Geser Kanan/Kiri untuk Tabel Lebar --}}
+                <div class="px-4 py-2 bg-orange-50/70 dark:bg-gray-800/70 border-b border-orange-200/70 dark:border-gray-700 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-gray-600 dark:text-gray-300 font-medium">
+                        ↔️ Geser tabel ke kanan/kiri untuk melihat semua kolom nilai (Pengetahuan, Keterampilan, ASTS, ASAS, Nilai Akhir, Predikat).
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button"
+                                onclick="document.getElementById('inputNilaiTableScroll')?.scrollBy({ left: -280, behavior: 'smooth' })"
+                                class="px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 border border-orange-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-semibold hover:bg-orange-100 transition cursor-pointer">
+                            ◀ Geser Kiri
+                        </button>
+                        <button type="button"
+                                onclick="document.getElementById('inputNilaiTableScroll')?.scrollBy({ left: 280, behavior: 'smooth' })"
+                                class="px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 border border-orange-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-semibold hover:bg-orange-100 transition cursor-pointer">
+                            Geser Kanan ▶
+                        </button>
+                    </div>
+                </div>
+
                 {{-- Tabel Data --}}
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm border-collapse">
+                <div id="inputNilaiTableScroll" class="overflow-x-auto w-full">
+                    <table class="w-full min-w-[980px] text-left text-sm border-collapse">
                         <thead>
                             <tr class="bg-gray-100/75 dark:bg-gray-800/80 text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
                                 <th class="py-3 px-3 w-12 text-center">No</th>
