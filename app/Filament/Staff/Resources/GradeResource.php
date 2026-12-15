@@ -590,8 +590,8 @@ class GradeResource extends Resource
                             ->options([
                                 'formatif'     => '1. Nilai Formatif / Harian',
                                 'keterampilan' => '2. Keterampilan / Praktik',
-                                'sts'          => '3. STS (Sumatif Tengah Semester)',
-                                'sas'          => '4. SAS (Sumatif Akhir Semester)',
+                                'sts'          => '3. ASTS (Asesmen Sumatif Tengah Semester)',
+                                'sas'          => '4. ASAS (Asesmen Sumatif Akhir Semester)',
                                 'kustom'       => '5. Input Sendiri (Kustom)',
                             ])
                             ->default('formatif')
@@ -802,8 +802,8 @@ class GradeResource extends Resource
                         return match ($state) {
                             'formatif'     => 'Formatif / Harian',
                             'keterampilan' => 'Keterampilan / Praktik',
-                            'sts'          => 'STS (Tengah Sem.)',
-                            'sas'          => 'SAS (Akhir Sem.)',
+                            'sts'          => 'ASTS (Tengah Sem.)',
+                            'sas'          => 'ASAS (Akhir Sem.)',
                             default        => ucfirst($state),
                         };
                     }),
@@ -939,8 +939,8 @@ class GradeResource extends Resource
                     ->options([
                         'formatif'     => 'Formatif / Harian',
                         'keterampilan' => 'Keterampilan / Praktik',
-                        'sts'          => 'STS',
-                        'sas'          => 'SAS',
+                        'sts'          => 'ASTS',
+                        'sas'          => 'ASAS',
                         'kustom'       => 'Kustom',
                     ]),
 
