@@ -77,5 +77,12 @@ class AppServiceProvider extends ServiceProvider
             
             return null;
         });
+
+        // Jadikan seluruh tombol aksi tabel (Lihat, Ubah, Hapus, dll.) tampil sebagai ikon saja dengan tooltip saat hover
+        \Filament\Tables\Actions\Action::configureUsing(function (\Filament\Tables\Actions\Action $action): void {
+            $action
+                ->iconButton()
+                ->tooltip(fn (\Filament\Tables\Actions\Action $act): ?string => $act->getLabel());
+        });
     }
 }
