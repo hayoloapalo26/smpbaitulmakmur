@@ -82,7 +82,13 @@ class AppServiceProvider extends ServiceProvider
         \Filament\Tables\Actions\Action::configureUsing(function (\Filament\Tables\Actions\Action $action): void {
             $action
                 ->iconButton()
-                ->tooltip(fn (\Filament\Tables\Actions\Action $act): ?string => $act->getLabel());
+                ->tooltip(function (\Filament\Tables\Actions\Action $act): ?string {
+                    try {
+                        return $act->getLabel();
+                    } catch (\Throwable) {
+                        return null;
+                    }
+                });
         });
     }
 }
