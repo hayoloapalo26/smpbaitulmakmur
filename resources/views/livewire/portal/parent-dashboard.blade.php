@@ -978,8 +978,8 @@
         </section>
         @endif
 
-        <!-- SECTION 6: NILAI SISWA PER HARI (PENILAIAN HARIAN MAPEL) -->
-        @if($activeTab === 'semua' || $activeTab === 'nilai')
+        <!-- SECTION 6: NILAI SISWA PER HARI (PENILAIAN HARIAN MAPEL) - Disembunyikan sementara -->
+        @if(false && ($activeTab === 'semua' || $activeTab === 'nilai'))
         <section class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 shadow-sm border border-slate-200/70 space-y-5 sm:space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
                 <div class="flex items-start sm:items-center gap-3">
