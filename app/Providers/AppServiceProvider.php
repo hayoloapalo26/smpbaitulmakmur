@@ -78,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
             return null;
         });
 
-        // Jadikan seluruh tombol aksi tabel (Lihat, Ubah, Hapus, dll.) tampil sebagai ikon saja dengan tooltip saat hover
+        // Jadikan seluruh tombol aksi tabel & header/halaman yang memiliki ikon tampil sebagai ikon saja dengan tooltip saat hover
         \Filament\Tables\Actions\Action::configureUsing(function (\Filament\Tables\Actions\Action $action): void {
             $action
                 ->iconButton()
@@ -89,6 +89,24 @@ class AppServiceProvider extends ServiceProvider
                         return null;
                     }
                 });
+        });
+
+        \Filament\Actions\Action::configureUsing(function (\Filament\Actions\Action $action): void {
+            try {
+                if (filled($action->getIcon())) {
+                    $action
+                        ->iconButton()
+                        ->tooltip(function (\Filament\Actions\Action $act): ?string {
+                            try {
+                                return $act->getLabel();
+                            } catch (\Throwable) {
+                                return null;
+                            }
+                        });
+                }
+            } catch (\Throwable) {
+                // Abaikan jika action belum memiliki nama/ikon saat konfigurasi awal
+            }
         });
     }
 }
