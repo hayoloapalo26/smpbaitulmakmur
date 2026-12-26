@@ -108,5 +108,11 @@ class AppServiceProvider extends ServiceProvider
                 // Abaikan jika action belum memiliki nama/ikon saat konfigurasi awal
             }
         });
+
+        // Tampilkan banner pengumuman jadwal libur sekolah di semua role & panel lembaga
+        \Filament\Support\Facades\FilamentView::registerRenderHook(
+            \Filament\View\PanelsRenderHook::CONTENT_START,
+            fn (): string => view('components.holiday-banner')->render(),
+        );
     }
 }
