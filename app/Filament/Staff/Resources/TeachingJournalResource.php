@@ -1462,6 +1462,72 @@ class TeachingJournalResource extends Resource
                     ->searchable(),
             ])
             ->defaultSort('tanggal', 'desc')
+            ->filters([
+                Tables\Filters\Filter::make('tanggal')
+                    ->label('Rentang Tanggal')
+                    ->form([
+                        Forms\Components\DatePicker::make('dari_tanggal')
+                            ->label('Dari Tanggal'),
+                        Forms\Components\DatePicker::make('sampai_tanggal')
+                            ->label('Sampai Tanggal'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['dari_tanggal'] ?? null,
+                                fn (Builder $q, $date) => $q->whereDate('tanggal', '>=', $date)
+                            )
+                            ->when(
+                                $data['sampai_tanggal'] ?? null,
+                                fn (Builder $q, $date) => $q->whereDate('tanggal', '<=', $date)
+                            );
+                    })
+                    ->indicateUsing(function (array $data): array {
+                        $indicators = [];
+                        if (!empty($data['dari_tanggal'])) {
+                            $indicators['dari_tanggal'] = 'Dari: ' . \Carbon\Carbon::parse($data['dari_tanggal'])->translatedFormat('d M Y');
+                        }
+                        if (!empty($data['sampai_tanggal'])) {
+                            $indicators['sampai_tanggal'] = 'Sampai: ' . \Carbon\Carbon::parse($data['sampai_tanggal'])->translatedFormat('d M Y');
+                        }
+                        return $indicators;
+                    }),
+
+                Tables\Filters\SelectFilter::make('subject_id')
+                    ->label('Mata Pelajaran')
+                    ->relationship('subject', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                Tables\Filters\SelectFilter::make('classroom_id')
+                    ->label('Kelas / Rombel')
+                    ->relationship('classroom', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                Tables\Filters\SelectFilter::make('teacher_id')
+                    ->label('Guru Pengajar')
+                    ->relationship('teacher', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                Tables\Filters\SelectFilter::make('status_ketepatan')
+                    ->label('Status Ketepatan')
+                    ->options([
+                        'tepat_waktu' => 'Tepat Waktu',
+                        'terlambat'   => 'Terlambat',
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        $value = $data['value'] ?? null;
+                        if ($value === 'tepat_waktu') {
+                            return $query->where('is_late', false);
+                        }
+                        if ($value === 'terlambat') {
+                            return $query->where('is_late', true);
+                        }
+                        return $query;
+                    }),
+            ])
             ->actions([
                 // 1. Persetujuan Terlambat oleh Waka Kurikulum
                 Tables\Actions\Action::make('approve_late_waka')
