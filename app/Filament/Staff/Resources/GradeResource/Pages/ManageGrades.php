@@ -75,17 +75,21 @@ class ManageGrades extends ManageRecords
     {
         return [
             Actions\Action::make('rumah_nilai')
-                ->label('📝 Input Nilai Per Mapel (Lembar Grid)')
+                ->label('Input Nilai Per Mapel (Lembar Grid)')
                 ->color('success')
                 ->icon('heroicon-o-pencil-square')
+                ->iconButton()
+                ->tooltip('Input Nilai Per Mapel (Lembar Grid)')
                 ->url(fn () => url('/staff/input-nilai-mapel')),
 
             Actions\Action::make('input_nilai_rombel')
-                ->label('⚡ Input Nilai Rombel (Format Jurnal)')
+                ->label('Input Nilai Rombel (Format Jurnal)')
                 ->modalHeading('📝 Input Nilai Siswa Sekelas Sekaligus (Format Jurnal Mengajar)')
                 ->modalSubheading('Atur parameter pembelajaran (Mapel, CP, TP, Materi, Tipe Penilaian) satu kali di atas untuk seluruh kelas. Nilai dan catatan evaluasi diinput langsung per siswa di lembar tabel bawah.')
                 ->color('primary')
                 ->icon('heroicon-o-user-group')
+                ->iconButton()
+                ->tooltip('Input Nilai Rombel (Format Jurnal)')
                 ->modalWidth('7xl')
                 ->modalSubmitActionLabel('💾 Simpan Nilai Seluruh Siswa')
                 ->form([
@@ -347,8 +351,8 @@ class ManageGrades extends ManageRecords
                                 ->options([
                                     'formatif'     => '1. Nilai Formatif / Harian',
                                     'keterampilan' => '2. Keterampilan / Praktik',
-                                    'sts'          => '3. STS (Sumatif Tengah Semester)',
-                                    'sas'          => '4. SAS (Sumatif Akhir Semester)',
+                                    'sts'          => '3. ASTS (Asesmen Sumatif Tengah Semester)',
+                                    'sas'          => '4. ASAS (Asesmen Sumatif Akhir Semester)',
                                     'kustom'       => '5. Input Sendiri (Kustom)',
                                 ])
                                 ->default('formatif')
@@ -541,6 +545,8 @@ class ManageGrades extends ManageRecords
             Actions\CreateAction::make()
                 ->label('Input Nilai Satuan')
                 ->icon('heroicon-o-plus-circle')
+                ->iconButton()
+                ->tooltip('Input Nilai Satuan')
                 ->mutateFormDataUsing(function (array $data): array {
                     if (empty($data['classroom_id']) && !empty($data['student_id'])) {
                         $student = \App\Models\Student::find($data['student_id']);
