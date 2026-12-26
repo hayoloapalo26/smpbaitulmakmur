@@ -219,7 +219,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                             @forelse($monitoringGuru as $item)
-                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-750 transition">
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/70 transition">
                                     <td class="px-4 py-3 font-semibold text-gray-900 dark:text-white">
                                         <div class="flex items-center space-x-2">
                                             <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs dark:bg-emerald-950 dark:text-emerald-300">
@@ -352,7 +352,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                             @forelse($capaianData as $row)
-                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-750 transition">
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/70 transition">
                                     <td class="px-4 py-3 text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">
                                         {{ \Carbon\Carbon::parse($row->tanggal)->format('d/m/Y') }}
                                     </td>
@@ -501,7 +501,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                             @forelse($kualitasData as $row)
-                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-750 transition">
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/70 transition">
                                     <td class="px-4 py-3 text-xs whitespace-nowrap text-gray-500">
                                         {{ \Carbon\Carbon::parse($row->tanggal)->format('d/m/Y') }}
                                     </td>
@@ -633,7 +633,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                             @forelse($gradesData as $row)
-                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-750 transition">
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/70 transition">
                                     <td class="px-4 py-3 text-xs whitespace-nowrap text-gray-500">
                                         {{ $row->tanggal ? \Carbon\Carbon::parse($row->tanggal)->format('d/m/Y') : '-' }}
                                     </td>
