@@ -6,10 +6,16 @@
     font-display: swap;
 }
 
-:root {
-    --bmos-font: "Nunito", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    --bmos-font-display: "Outfit", "Nunito", system-ui, sans-serif;
+:root,
+:host {
+    --bmos-font: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --bmos-font-display: "Sora", "DM Sans", system-ui, -apple-system, sans-serif;
+    --bmos-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --font-sans: var(--bmos-font);
+    --font-family: var(--bmos-font);
+    --default-font-family: var(--bmos-font);
+    --font-mono: var(--bmos-font-mono);
+    --default-mono-font-family: var(--bmos-font-mono);
     --bmos-orange: #f58222;
     --bmos-orange-bright: #ff9538;
     --bmos-terracotta: #e45527;
@@ -39,23 +45,72 @@
 }
 
 html,
+body,
 body.fi-body,
-body.bmos-portal {
+body.bmos-portal,
+.font-sans {
     background-color: var(--bmos-background);
-    font-family: var(--bmos-font);
-    letter-spacing: 0.005em;
+    font-family: var(--bmos-font) !important;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
+    line-height: 1.55;
+    letter-spacing: -0.004em;
 }
 
-.fi-body :is(h1, h2, h3, h4, .fi-header-heading, .fi-simple-header-heading),
+button,
+input,
+select,
+optgroup,
+textarea {
+    font-family: var(--bmos-font);
+    font-optical-sizing: auto;
+}
+
+.fi-body :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    .fi-header-heading,
+    .fi-simple-header-heading,
+    .fi-section-header-heading,
+    .fi-modal-heading,
+    .fi-wi-stats-overview-stat-value
+),
 .bmos-portal :is(h1, h2, h3, h4),
 .bmos-login-title,
 .bmos-portal-greeting,
 .bmos-dashboard-user h2,
 .bmos-dashboard-link-value,
 .bmos-dashboard-ring,
-.bmos-brand-name strong {
-    font-family: var(--bmos-font-display);
-    letter-spacing: -0.015em;
+.bmos-brand-name strong,
+.fi-logo {
+    font-family: var(--bmos-font-display) !important;
+    letter-spacing: -0.022em;
+    font-feature-settings: "kern" 1;
+}
+
+.font-mono,
+code,
+kbd,
+samp,
+pre {
+    font-family: var(--bmos-font-mono) !important;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "zero" 1;
+    letter-spacing: -0.01em;
+}
+
+.fi-wi-stats-overview-stat-value,
+.fi-badge,
+.bmos-dashboard-link-value,
+.bmos-dashboard-ring,
+input[type="number"],
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }
 
 body.fi-body:has(.bmos-login) {
@@ -309,11 +364,12 @@ aside.fi-sidebar .fi-sidebar-group .fi-sidebar-group-label .fi-sidebar-group-lab
 }
 
 .fi-sidebar .fi-sidebar-item-label {
-    font-weight: 550;
+    font-weight: 500;
+    letter-spacing: -0.006em;
 }
 
 .fi-sidebar .fi-active > .fi-sidebar-item-button .fi-sidebar-item-label {
-    font-weight: 750;
+    font-weight: 650;
 }
 
 .fi-sidebar .fi-sidebar-item-icon {
@@ -350,10 +406,11 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button[href] {
 
 html body.fi-body aside.fi-sidebar .fi-sidebar-group .fi-sidebar-group-label-text {
     color: var(--sidebar-ink) !important;
-    font-size: 0.8125rem;
+    font-family: var(--bmos-font-display) !important;
+    font-size: 0.78rem;
     line-height: 1.4;
-    font-weight: 800 !important;
-    letter-spacing: 0.01em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.015em !important;
 }
 
 /* Blok warna lembut per kategori grup sidebar (menggunakan :has(.tupoksi-badge-*)) */
@@ -403,10 +460,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 
 .fi-body .fi-header-heading {
     color: var(--bmos-text);
-    font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem);
-    font-weight: 780;
-    line-height: 1.2;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.05rem);
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.026em;
     overflow-wrap: normal;
     word-break: normal;
 }
@@ -422,8 +479,10 @@ aside.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-button :is(.fi-si
 }
 
 .fi-body .fi-ta-header-cell-label {
-    font-size: 0.8125rem;
-    font-weight: 700;
+    font-family: var(--bmos-font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .fi-body .fi-ta-header-cell {

@@ -15,20 +15,22 @@ class BaitulMakmurOrangeThemeTest extends TestCase
         $this->assertStringContainsString('--bmos-terracotta: #e45527;', $css);
         $this->assertStringContainsString('#ed6926', $css);
         $this->assertStringContainsString('#fbbf24', $css);
-        $this->assertStringContainsString('--bmos-font: "Nunito"', $css);
-        $this->assertStringContainsString('--bmos-font-display: "Outfit"', $css);
+        $this->assertStringContainsString('--bmos-font: "DM Sans"', $css);
+        $this->assertStringContainsString('--bmos-font-display: "Sora"', $css);
+        $this->assertStringContainsString('--bmos-font-mono: "JetBrains Mono"', $css);
         $this->assertStringContainsString('.fi-topbar-database-notifications-btn', $css);
         $this->assertStringNotContainsString('#343329', $css);
         $this->assertStringNotContainsString('#39352b', $css);
     }
 
-    public function test_bmos_styles_component_loads_v5_stylesheet_and_aesthetic_fonts(): void
+    public function test_bmos_styles_component_loads_v19_stylesheet_and_professional_fonts(): void
     {
         $blade = file_get_contents(resource_path('views/components/bmos-styles.blade.php'));
         $this->assertNotFalse($blade);
         $this->assertStringContainsString('baitul-makmur.css', $blade);
-        $this->assertStringContainsString('?v=18', $blade);
-        $this->assertStringContainsString('family=Nunito', $blade);
-        $this->assertStringContainsString('family=Outfit', $blade);
+        $this->assertStringContainsString('?v=19', $blade);
+        $this->assertStringContainsString('family=DM+Sans', $blade);
+        $this->assertStringContainsString('family=Sora', $blade);
+        $this->assertStringContainsString('family=JetBrains+Mono', $blade);
     }
 }

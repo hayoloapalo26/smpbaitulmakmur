@@ -52,6 +52,17 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
         <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    fontFamily: {
+                        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['"Sora"', '"DM Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+                    }
+                }
+            };
+        </script>
     @endif
     @include('components.bmos-styles')
     @livewireStyles

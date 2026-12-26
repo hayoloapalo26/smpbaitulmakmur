@@ -32,7 +32,7 @@ class YayasanPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('filament.logo'))
             ->brandLogoHeight('auto')
             ->favicon(asset('images/logo-bmos-new.jpg'))
-            ->font('Nunito', provider: \Filament\FontProviders\GoogleFontProvider::class)
+            ->font('DM Sans', provider: \Filament\FontProviders\GoogleFontProvider::class)
             ->colors([
                 'primary' => '#ED6926',
                 'success' => '#16a34a', // Green
@@ -238,7 +238,11 @@ class YayasanPanelProvider extends PanelProvider
                         tailwind.config = {
                             darkMode: "class",
                             theme: {
-                                fontFamily: { sans: [\'"Plus Jakarta Sans"\', "sans-serif"] }
+                                fontFamily: {
+                                    sans: [\'"DM Sans"\', "system-ui", "-apple-system", "sans-serif"],
+                                    display: [\'"Sora"\', \'"DM Sans"\', "system-ui", "sans-serif"],
+                                    mono: [\'"JetBrains Mono"\', "ui-monospace", "monospace"]
+                                }
                             }
                         }
                     </script>
